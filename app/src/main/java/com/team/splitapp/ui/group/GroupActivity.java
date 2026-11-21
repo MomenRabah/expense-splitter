@@ -17,6 +17,8 @@ import androidx.fragment.app.FragmentTransaction;
 import com.team.splitapp.R;
 import com.team.splitapp.data.SplitRepository;
 import com.team.splitapp.location.MapActivity;
+import com.team.splitapp.notify.BackupService;
+import com.team.splitapp.notify.NotificationHelper;
 import com.team.splitapp.model.Group;
 import com.team.splitapp.util.AppExecutors;
 import com.team.splitapp.util.Extras;
@@ -266,6 +268,12 @@ public class GroupActivity extends AppCompatActivity implements View.OnClickList
         } else if (id == R.id.action_trip_map) {
             // Explicit intent with the group id (Lecture 5).
             startActivity(MapActivity.newIntent(this, groupId));
+            return true;
+        } else if (id == R.id.action_export_csv) {
+            // Started service (Ahmed): works on its own thread, notifies when done.
+            NotificationHelper.requestPermission(this);
+            startService(BackupService.newIntent(this, groupId));
+            Toast.makeText(this, R.string.backup_started, Toast.LENGTH_SHORT).show();
             return true;
         }
         return super.onOptionsItemSelected(item);

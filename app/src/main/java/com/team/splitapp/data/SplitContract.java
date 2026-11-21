@@ -9,7 +9,7 @@ package com.team.splitapp.data;
 public class SplitContract {
 
     public static final String DATABASE_NAME = "splitapp.db";
-    public static final int DATABASE_VERSION = 1;
+    public static final int DATABASE_VERSION = 2; // 2: indexes on group_id (see SplitDbHelper.onUpgrade)
 
     /** Primary key column used by every table that has one. */
     public static final String COL_ID = "_id";

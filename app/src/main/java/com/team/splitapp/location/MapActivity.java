@@ -6,6 +6,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -22,6 +23,7 @@ import com.team.splitapp.R;
 import com.team.splitapp.data.SplitRepository;
 import com.team.splitapp.logic.Money;
 import com.team.splitapp.model.Expense;
+import com.team.splitapp.notify.AirplaneModeReceiver;
 import com.team.splitapp.util.AppExecutors;
 import com.team.splitapp.util.Extras;
 
@@ -32,7 +34,8 @@ import java.util.Locale;
  * Trip map: one marker per expense that has a location (Lecture 13). Owner: Salam.
  * Tap a marker to select it; "Open in Maps" opens the selected place in a maps app.
  */
-public class MapActivity extends AppCompatActivity implements OnMapReadyCallback {
+public class MapActivity extends AppCompatActivity
+        implements OnMapReadyCallback, AirplaneModeReceiver.Listener {
 
     /** Where the camera starts when no expense has a location: Dammam. */
     private static final LatLng DEFAULT_CENTER = new LatLng(26.4207, 50.0888);
@@ -42,6 +45,8 @@ public class MapActivity extends AppCompatActivity implements OnMapReadyCallback
 
     private GoogleMap map;
     private long groupId;
+    private TextView offlineBanner;
+    private AirplaneModeReceiver airplaneReceiver;
     private ArrayList<Expense> located = new ArrayList<>();
     /** The place "Open in Maps" will open: the tapped marker, or the newest expense. */
     private LatLng selected;
@@ -61,6 +66,8 @@ public class MapActivity extends AppCompatActivity implements OnMapReadyCallback
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         }
         groupId = getIntent().getLongExtra(Extras.GROUP_ID, Extras.NO_ID);
+        offlineBanner = findViewById(R.id.text_offline_banner);
+        airplaneReceiver = new AirplaneModeReceiver(this);
 
         Button openInMaps = findViewById(R.id.button_open_in_maps);
         openInMaps.setOnClickListener(new View.OnClickListener() {
@@ -75,6 +82,25 @@ public class MapActivity extends AppCompatActivity implements OnMapReadyCallback
         if (mapFragment != null) {
             mapFragment.getMapAsync(this);
         }
+    }
+
+    /** Listen for airplane mode only while the map is visible (dynamic receiver). */
+    @Override
+    protected void onStart() {
+        super.onStart();
+        airplaneReceiver.register(this);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        airplaneReceiver.unregister(this);
+    }
+
+    /** Map tiles need internet: show the offline banner while airplane mode is on. */
+    @Override
+    public void onAirplaneModeChanged(boolean on) {
+        offlineBanner.setVisibility(on ? View.VISIBLE : View.GONE);
     }
 
     @Override

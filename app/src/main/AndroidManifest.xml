@@ -85,6 +85,11 @@
             android:authorities="com.team.splitapp.provider"
             android:exported="false" />
 
+        <!-- CSV export of a group (Ahmed). Started service; only our app starts it. -->
+        <service
+            android:name=".notify.BackupService"
+            android:exported="false" />
+
         <!-- Reminder alarm: only our own app sends to it, so it is not exported. -->
         <receiver
             android:name=".notify.ReminderReceiver"

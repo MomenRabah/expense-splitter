@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arabic translation. Owner: Mohammad. Keep every name in sync with values/strings.xml. -->
+<resources>
+    <string name="app_name">تقسيم المصاريف</string>
+
+    <!-- Tabs and screens -->
+    <string name="tab_expenses">المصاريف</string>
+    <string name="tab_balances">الأرصدة</string>
+    <string name="tab_settle">التسوية</string>
+    <string name="tab_members">الأعضاء</string>
+    <string name="title_history">سجل الدفعات</string>
+    <string name="title_trip_map">خريطة الرحلة</string>
+    <string name="title_add_expense">إضافة مصروف</string>
+    <string name="title_edit_expense">تعديل المصروف</string>
+    <string name="title_pick_place">اختر مكانًا</string>
+
+    <!-- Menu and button actions -->
+    <string name="action_add_expense">إضافة مصروف</string>
+    <string name="action_add_group">إنشاء مجموعة</string>
+    <string name="action_save">حفظ</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_add_member">إضافة عضو</string>
+    <string name="action_import_contact">استيراد من جهات الاتصال</string>
+    <string name="action_mark_paid">تم الدفع</string>
+    <string name="action_share_summary">مشاركة الملخص</string>
+    <string name="action_share_whatsapp">إرسال عبر واتساب</string>
+    <string name="action_set_reminder">ذكّرني</string>
+    <string name="action_history">السجل</string>
+    <string name="action_use_my_location">استخدم موقعي</string>
+    <string name="action_pick_on_map">اختر من الخريطة</string>
+    <string name="action_open_in_maps">افتح في الخرائط</string>
+    <string name="action_trip_map">خريطة الرحلة</string>
+    <string name="action_use_this_place">استخدم هذا المكان</string>
+    <string name="action_load_demo">تحميل بيانات تجريبية</string>
+
+    <!-- Groups -->
+    <string name="empty_groups">لا توجد مجموعات بعد. اضغط إنشاء مجموعة لإضافة واحدة.</string>
+    <string name="label_group_name">اسم المجموعة</string>
+    <string name="hint_group_name">مثال: رحلة الرياض</string>
+    <string name="label_group_type">النوع</string>
+    <string name="group_type_trip">رحلة</string>
+    <string name="group_type_home">سكن</string>
+    <string name="group_type_other">أخرى</string>
+    <string name="title_edit_group">تعديل المجموعة</string>
+    <string name="action_edit">تعديل</string>
+    <string name="action_archive">أرشفة</string>
+    <string name="action_unarchive">إلغاء الأرشفة</string>
+    <string name="action_show_archived">عرض المجموعات المؤرشفة</string>
+    <string name="label_archived">مؤرشفة</string>
+    <string name="confirm_delete_group_title">حذف المجموعة؟</string>
+    <string name="confirm_delete_group_message">سيتم حذف \"%1$s\" وجميع أعضائها ومصاريفها ودفعاتها. لا يمكن التراجع عن ذلك.</string>
+    <string name="msg_group_deleted">تم حذف المجموعة</string>
+    <plurals name="member_count">
+        <item quantity="zero">لا أعضاء</item>
+        <item quantity="one">عضو واحد</item>
+        <item quantity="two">عضوان</item>
+        <item quantity="few">%d أعضاء</item>
+        <item quantity="many">%d عضوًا</item>
+        <item quantity="other">%d عضو</item>
+    </plurals>
+
+    <!-- Members -->
+    <string name="empty_members">لا يوجد أعضاء بعد. أضف الأشخاص في هذه المجموعة.</string>
+    <string name="label_member_name">الاسم</string>
+    <string name="label_member_phone">الجوال (اختياري)</string>
+    <string name="title_edit_member">تعديل العضو</string>
+    <string name="error_duplicate_member">يوجد عضو بهذا الاسم مسبقًا</string>
+    <string name="contacts_permission_denied">إذن جهات الاتصال مغلق. يمكنك إضافة الأعضاء بكتابة أسمائهم.</string>
+    <string name="error_no_contacts_app">لا يوجد تطبيق جهات اتصال على هذا الجوال.</string>
+    <string name="error_member_used">لهذا العضو مصاريف أو دفعات، لذلك لا يمكن حذفه.</string>
+    <string name="confirm_delete_member_title">حذف العضو؟</string>
+    <string name="confirm_delete_member_message">إزالة %1$s من هذه المجموعة؟</string>
+
+    <!-- Expenses -->
+    <string name="empty_expenses">لا توجد مصاريف بعد. اضغط إضافة مصروف.</string>
+    <string name="label_description">الوصف</string>
+    <string name="hint_description">مثال: عشاء</string>
+    <string name="label_amount">المبلغ (ريال)</string>
+    <string name="hint_amount">0.00</string>
+    <string name="label_paid_by">دفع بواسطة</string>
+    <string name="label_date">التاريخ</string>
+    <string name="label_split">التقسيم</string>
+    <string name="split_equal">بالتساوي</string>
+    <string name="split_custom">مبالغ مخصصة</string>
+    <string name="label_participants">يُقسم بين</string>
+    <string name="label_location">الموقع (اختياري)</string>
+    <string name="no_location">بدون موقع</string>
+    <string name="expense_paid_by">دفع %1$s</string>
+    <string name="msg_add_members_first">أضف أعضاء إلى هذه المجموعة أولًا (تبويب الأعضاء).</string>
+    <string name="msg_expense_saved">تم حفظ المصروف</string>
+    <string name="msg_expense_deleted">تم حذف المصروف</string>
+    <string name="expense_date_place">%1$s · %2$s</string>
+    <string name="confirm_delete_expense_title">حذف المصروف؟</string>
+    <string name="confirm_delete_expense_message">سيتم حذف \"%1$s\" وستتغير الأرصدة.</string>
+    <string name="error_no_participants">اختر شخصًا واحدًا على الأقل للتقسيم معه</string>
+    <string name="error_shares_total">مجموع الحصص %1$s لكن المبلغ %2$s</string>
+
+    <!-- Balances, settle, history -->
+    <string name="empty_balances">أضف مصاريف لترى من يدين لمن.</string>
+    <string name="empty_settle">الجميع متساوون، لا ديون.</string>
+    <string name="empty_history">لا توجد دفعات بعد.</string>
+    <string name="balance_is_owed">له</string>
+    <string name="balance_owes">عليه</string>
+    <string name="balance_settled">مُسدَّد</string>
+    <string name="amount_positive">+%1$s</string>
+    <string name="settle_pays">%1$s يدفع لـ %2$s</string>
+    <string name="history_paid_on">دُفع في %1$s</string>
+    <string name="settle_hint">أقل عدد من الدفعات لتسوية الجميع:</string>
+    <string name="confirm_mark_paid_title">تأكيد الدفع؟</string>
+    <string name="confirm_mark_paid_message">هل دفع %1$s إلى %2$s مبلغ %3$s؟</string>
+    <string name="msg_marked_paid">تم تسجيل الدفعة</string>
+    <string name="history_paid">%1$s دفع لـ %2$s</string>
+    <string name="share_subject">ملخص المصاريف</string>
+    <string name="share_title">%1$s: ملخص المصاريف</string>
+    <string name="share_balances_header">الأرصدة:</string>
+    <string name="share_balance_line">• %1$s: %2$s</string>
+    <string name="share_settle_header">للتسوية:</string>
+    <string name="share_payment_line">• %1$s يدفع لـ %2$s %3$s</string>
+    <string name="error_no_share_app">لا يوجد تطبيق على هذا الجوال يمكنه مشاركة النص.</string>
+    <string name="error_no_whatsapp">واتساب غير مثبت. اختر تطبيقًا آخر.</string>
+    <string name="notifications_off">اسمح بإشعارات التطبيق لتصلك التذكيرات.</string>
+    <string name="msg_reminder_set">تم ضبط التذكير في %1$s</string>
+
+    <!-- Map -->
+    <string name="location_finding">جارٍ تحديد موقعك…</string>
+    <string name="location_finding_name">جارٍ البحث عن اسم المكان…</string>
+    <string name="picker_hint">اضغط على الخريطة لاختيار مكان</string>
+    <string name="location_permission_denied">إذن الموقع مغلق. يمكنك حفظ المصروف بدون موقع.</string>
+    <string name="location_disabled">خدمة الموقع مغلقة في إعدادات الجوال.</string>
+    <string name="location_not_found">تعذّر تحديد موقعك. حاول مرة أخرى لاحقًا.</string>
+    <string name="map_no_locations">لا يوجد مصروف في هذه المجموعة له موقع بعد.</string>
+    <string name="error_no_maps_app">لا يوجد تطبيق خرائط على هذا الجوال.</string>
+    <string name="offline_banner">أنت غير متصل. قد لا تظهر الخريطة، لكن المواقع ما زالت محفوظة.</string>
+
+    <!-- Notifications -->
+    <string name="channel_reminders_name">تذكيرات الدفع</string>
+    <string name="channel_reminders_description">تذكيرات للتسوية ونتائج النسخ الاحتياطي</string>
+    <string name="reminder_title">حان وقت التسوية</string>
+    <string name="reminder_text">في %1$s دفعات بانتظار السداد. اضغط لترى من يدين لمن.</string>
+    <string name="action_export_csv">تصدير نسخة احتياطية CSV</string>
+    <string name="backup_started">جارٍ التصدير…</string>
+    <string name="backup_done_title">تم حفظ النسخة الاحتياطية</string>
+    <string name="backup_done_text">تم حفظ ملف CSV في %1$s</string>
+    <string name="backup_failed_title">فشل النسخ الاحتياطي</string>
+    <string name="backup_failed_text">تعذّرت كتابة ملف CSV. حاول مرة أخرى.</string>
+
+    <!-- Errors -->
+    <string name="error_generic">حدث خطأ. حاول مرة أخرى.</string>
+    <string name="error_no_group">المجموعة غير موجودة</string>
+    <string name="error_amount">أدخل مبلغًا أكبر من 0 بخانتين عشريتين على الأكثر</string>
+    <string name="error_required">هذا الحقل مطلوب</string>
+</resources>

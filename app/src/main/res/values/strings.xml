@@ -132,6 +132,12 @@
     <string name="channel_reminders_description">Reminders to settle up and backup results</string>
     <string name="reminder_title">Time to settle up</string>
     <string name="reminder_text">%1$s has payments waiting. Tap to see who owes what.</string>
+    <string name="action_export_csv">Export CSV backup</string>
+    <string name="backup_started">Exporting…</string>
+    <string name="backup_done_title">Backup saved</string>
+    <string name="backup_done_text">CSV file saved to %1$s</string>
+    <string name="backup_failed_title">Backup failed</string>
+    <string name="backup_failed_text">The CSV file could not be written. Please try again.</string>
 
     <!-- Errors -->
     <string name="error_generic">Something went wrong. Please try again.</string>

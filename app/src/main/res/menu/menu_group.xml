@@ -13,4 +13,8 @@
         android:id="@+id/action_trip_map"
         android:title="@string/action_trip_map"
         app:showAsAction="never" />
+    <item
+        android:id="@+id/action_export_csv"
+        android:title="@string/action_export_csv"
+        app:showAsAction="never" />
 </menu>

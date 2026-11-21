@@ -55,15 +55,14 @@ public class BalancesFragment extends Fragment {
                 BalanceCalculator calculator = repository.computeBalances(groupId);
 
                 final ArrayList<MemberBalance> loaded = new ArrayList<>();
-                boolean anyActivity = false;
                 for (int i = 0; i < members.size(); i++) {
                     long balance = calculator.getBalance(members.get(i).getId());
-                    if (balance != 0) {
-                        anyActivity = true;
-                    }
                     loaded.add(new MemberBalance(members.get(i).getName(), balance));
                 }
-                final boolean showRows = anyActivity;
+                // Edge cases: with no expenses yet, show the "add expenses" message.
+                // Once there are expenses, always show every member, even when all are
+                // settled (all 0) or the group has a single member.
+                final boolean showRows = repository.getExpenses().getByGroup(groupId).size() > 0;
                 AppExecutors.runOnMainThread(new Runnable() {
                     @Override
                     public void run() {

@@ -98,16 +98,34 @@ public class SplitDbHelper extends SQLiteOpenHelper {
         db.execSQL(createExpenses);
         db.execSQL(createShares);
         db.execSQL(createSettlements);
+
+        // A new install gets every later version's changes straight away.
+        createIndexes(db);
     }
 
+    /**
+     * Upgrades an existing database one version at a time, keeping the user's data.
+     * Each "if" block moves the schema from one version to the next, so a phone on
+     * version 1 runs every block, and a phone on version 2 runs none.
+     *
+     * To change the schema later: increase SplitContract.DATABASE_VERSION, add the change
+     * to onCreate (for new installs) and add a new "if (oldVersion < N)" block here.
+     */
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        // TODO(Fadhlallah, day 5): migrate step by step instead of dropping the data.
-        db.execSQL("DROP TABLE IF EXISTS " + Settlements.TABLE);
-        db.execSQL("DROP TABLE IF EXISTS " + ExpenseShares.TABLE);
-        db.execSQL("DROP TABLE IF EXISTS " + Expenses.TABLE);
-        db.execSQL("DROP TABLE IF EXISTS " + Members.TABLE);
-        db.execSQL("DROP TABLE IF EXISTS " + Groups.TABLE);
-        onCreate(db);
+        if (oldVersion < 2) {
+            // Version 2: indexes on the columns every screen filters by.
+            createIndexes(db);
+        }
+    }
+
+    /** Version 2. Makes "all expenses / members / payments of group X" fast in big groups (T11). */
+    private void createIndexes(SQLiteDatabase db) {
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_members_group ON "
+                + Members.TABLE + "(" + Members.COL_GROUP_ID + ")");
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_expenses_group ON "
+                + Expenses.TABLE + "(" + Expenses.COL_GROUP_ID + ")");
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_settlements_group ON "
+                + Settlements.TABLE + "(" + Settlements.COL_GROUP_ID + ")");
     }
 }

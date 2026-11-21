@@ -37,7 +37,9 @@ public class ReminderReceiver extends BroadcastReceiver {
                     Group group = repository.getGroups().getById(groupId);
                     // The reminder has fired, so forget it (BootReceiver must not set it again).
                     repository.getSettlements().clearReminders(groupId);
-                    if (group != null) {
+                    // Edge case: if everyone has settled up since the reminder was set, stay quiet.
+                    boolean stillOwing = group != null && repository.computeTransfers(groupId).size() > 0;
+                    if (stillOwing) {
                         showNotification(appContext, group);
                     }
                 } finally {
