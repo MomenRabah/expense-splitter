@@ -11,9 +11,13 @@ import android.widget.Toast;
 import androidx.fragment.app.Fragment;
 
 import com.team.splitapp.R;
+import com.team.splitapp.data.SplitContract;
 import com.team.splitapp.data.SplitRepository;
+import com.team.splitapp.logic.Money;
 import com.team.splitapp.logic.Transfer;
 import com.team.splitapp.model.Member;
+import com.team.splitapp.model.Settlement;
+import com.team.splitapp.ui.common.ConfirmDialogFragment;
 import com.team.splitapp.util.AppExecutors;
 
 import java.util.ArrayList;
@@ -23,7 +27,10 @@ import java.util.HashMap;
  * Settle tab of {@link GroupActivity}. Owner: Abdullah.
  * Shows the fewest payments that settle everyone (DebtSimplifier).
  */
-public class SettleFragment extends Fragment implements TransferAdapter.Listener {
+public class SettleFragment extends Fragment
+        implements TransferAdapter.Listener, ConfirmDialogFragment.Listener {
+
+    private static final String TAG_MARK_PAID = "mark_paid";
 
     private ListView listView;
     private TransferAdapter adapter;
@@ -91,7 +98,48 @@ public class SettleFragment extends Fragment implements TransferAdapter.Listener
 
     @Override
     public void onMarkPaid(Transfer transfer) {
-        // TODO(Abdullah, day 3): write a paid settlement row, then reload.
-        Toast.makeText(getContext(), R.string.msg_coming_soon, Toast.LENGTH_SHORT).show();
+        String message = getString(R.string.confirm_mark_paid_message,
+                memberNames.get(transfer.getFromMemberId()),
+                memberNames.get(transfer.getToMemberId()),
+                Money.format(transfer.getAmount(), getString(R.string.currency_sar)));
+        // The row position is the "item id": the list is rebuilt in the same order after rotation.
+        ConfirmDialogFragment.newInstance(getString(R.string.confirm_mark_paid_title), message,
+                transfers.indexOf(transfer), getString(R.string.action_mark_paid))
+                .show(getChildFragmentManager(), TAG_MARK_PAID);
+    }
+
+    /** The user confirmed: write a paid settlement row, so balances move toward zero. */
+    @Override
+    public void onConfirmed(String tag, long position) {
+        if (position < 0 || position >= transfers.size()) {
+            return;
+        }
+        Transfer transfer = transfers.get((int) position);
+        final Settlement settlement = new Settlement();
+        settlement.setGroupId(groupId);
+        settlement.setFromMember(transfer.getFromMemberId());
+        settlement.setToMember(transfer.getToMemberId());
+        settlement.setAmount(transfer.getAmount());
+        settlement.setStatus(SplitContract.Settlements.STATUS_PAID);
+        settlement.setPaidAt(System.currentTimeMillis());
+
+        final SplitRepository repository = SplitRepository.getInstance(requireContext());
+        AppExecutors.runInBackground(new Runnable() {
+            @Override
+            public void run() {
+                final boolean ok = repository.getSettlements().insert(settlement) != -1;
+                AppExecutors.runOnMainThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (!isAdded()) {
+                            return;
+                        }
+                        Toast.makeText(getContext(), ok ? R.string.msg_marked_paid : R.string.error_generic,
+                                Toast.LENGTH_SHORT).show();
+                        loadTransfers();
+                    }
+                });
+            }
+        });
     }
 }

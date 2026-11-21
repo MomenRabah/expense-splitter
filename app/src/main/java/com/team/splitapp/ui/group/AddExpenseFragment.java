@@ -1,5 +1,7 @@
 package com.team.splitapp.ui.group;
 
+import android.app.Activity;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -21,12 +23,14 @@ import com.team.splitapp.R;
 import com.team.splitapp.data.SplitContract;
 import com.team.splitapp.data.SplitRepository;
 import com.team.splitapp.location.LocationHelper;
+import com.team.splitapp.location.PlacePickerActivity;
 import com.team.splitapp.logic.BalanceCalculator;
 import com.team.splitapp.logic.Money;
 import com.team.splitapp.model.Expense;
 import com.team.splitapp.model.ExpenseShare;
 import com.team.splitapp.model.Member;
 import com.team.splitapp.util.AppExecutors;
+import com.team.splitapp.util.Extras;
 
 import java.text.DateFormat;
 import java.util.ArrayList;
@@ -41,6 +45,18 @@ import java.util.HashMap;
  */
 public class AddExpenseFragment extends Fragment {
 
+    private static final String ARG_EXPENSE_ID = "expense_id";
+    private static final int REQUEST_PICK_PLACE = 300;
+
+    /** expenseId = Extras.NO_ID for a new expense, or the id of the expense to edit. */
+    public static AddExpenseFragment newInstance(long expenseId) {
+        Bundle args = new Bundle();
+        args.putLong(ARG_EXPENSE_ID, expenseId);
+        AddExpenseFragment fragment = new AddExpenseFragment();
+        fragment.setArguments(args);
+        return fragment;
+    }
+
     private EditText editDescription;
     private EditText editAmount;
     private Spinner spinnerPayer;
@@ -50,6 +66,9 @@ public class AddExpenseFragment extends Fragment {
     private TextView textLocation;
 
     private long groupId;
+    private long expenseId = Extras.NO_ID;
+    /** The expense being edited (null when adding); keeps its created_at time. */
+    private Expense editingExpense;
     private ArrayList<Member> members = new ArrayList<>();
     /** One CheckBox and one share EditText per member, in the same order as members. */
     private ArrayList<CheckBox> participantChecks = new ArrayList<>();
@@ -65,6 +84,9 @@ public class AddExpenseFragment extends Fragment {
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_add_expense, container, false);
         groupId = ((GroupActivity) getActivity()).getGroupId();
+        if (getArguments() != null) {
+            expenseId = getArguments().getLong(ARG_EXPENSE_ID, Extras.NO_ID);
+        }
 
         editDescription = view.findViewById(R.id.edit_description);
         editAmount = view.findViewById(R.id.edit_amount);
@@ -98,8 +120,10 @@ public class AddExpenseFragment extends Fragment {
         view.findViewById(R.id.button_pick_on_map).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                // TODO(Salam, day 3): open the place picker map.
-                Toast.makeText(getContext(), R.string.msg_coming_soon, Toast.LENGTH_SHORT).show();
+                // Sub-activity for a result (Lecture 5); the answer arrives in onActivityResult.
+                startActivityForResult(
+                        PlacePickerActivity.newIntent(requireContext(), hasLocation, lat, lng),
+                        REQUEST_PICK_PLACE);
             }
         });
 
@@ -125,11 +149,24 @@ public class AddExpenseFragment extends Fragment {
             @Override
             public void run() {
                 final ArrayList<Member> loaded = repository.getMembers().getByGroup(groupId);
+                // When editing, also load the expense and its shares to fill in the form.
+                Expense expense = null;
+                ArrayList<ExpenseShare> shares = null;
+                if (expenseId != Extras.NO_ID) {
+                    expense = repository.getExpenses().getById(expenseId);
+                    shares = repository.getExpenses().getShares(expenseId);
+                }
+                final Expense loadedExpense = expense;
+                final ArrayList<ExpenseShare> loadedShares = shares;
                 AppExecutors.runOnMainThread(new Runnable() {
                     @Override
                     public void run() {
-                        if (isAdded()) {
-                            onMembersLoaded(loaded);
+                        if (!isAdded()) {
+                            return;
+                        }
+                        onMembersLoaded(loaded);
+                        if (loadedExpense != null) {
+                            fillForm(loadedExpense, loadedShares);
                         }
                     }
                 });
@@ -169,6 +206,44 @@ public class AddExpenseFragment extends Fragment {
             containerParticipants.addView(row);
         }
         updateShareFieldsVisibility();
+    }
+
+    /** Edit mode: puts the saved expense into the form. */
+    private void fillForm(Expense expense, ArrayList<ExpenseShare> shares) {
+        editingExpense = expense;
+        editDescription.setText(expense.getDescription());
+        editAmount.setText(Money.format(expense.getAmount()));
+        selectedDate = expense.getDate();
+        showDate();
+
+        for (int i = 0; i < members.size(); i++) {
+            if (members.get(i).getId() == expense.getPayerId()) {
+                spinnerPayer.setSelection(i);
+            }
+        }
+
+        boolean custom = SplitContract.Expenses.SPLIT_CUSTOM.equals(expense.getSplitMode());
+        radioSplitMode.check(custom ? R.id.radio_split_custom : R.id.radio_split_equal);
+
+        for (int i = 0; i < members.size(); i++) {
+            long share = -1;
+            for (int j = 0; j < shares.size(); j++) {
+                if (shares.get(j).getMemberId() == members.get(i).getId()) {
+                    share = shares.get(j).getShare();
+                }
+            }
+            participantChecks.get(i).setChecked(share >= 0);
+            participantShares.get(i).setText(share >= 0 ? Money.format(share) : "");
+        }
+        updateShareFieldsVisibility();
+
+        hasLocation = expense.hasLocation();
+        if (hasLocation) {
+            lat = expense.getLat();
+            lng = expense.getLng();
+            placeName = expense.getPlaceName();
+            textLocation.setText(placeName);
+        }
     }
 
     private boolean isCustomSplit() {
@@ -224,6 +299,19 @@ public class AddExpenseFragment extends Fragment {
         } else {
             // T9: explain and keep working; location is optional.
             Toast.makeText(getContext(), R.string.location_permission_denied, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    /** The place picker map finished. */
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_PICK_PLACE && resultCode == Activity.RESULT_OK && data != null) {
+            hasLocation = true;
+            lat = data.getDoubleExtra(PlacePickerActivity.EXTRA_LAT, 0);
+            lng = data.getDoubleExtra(PlacePickerActivity.EXTRA_LNG, 0);
+            placeName = data.getStringExtra(PlacePickerActivity.EXTRA_PLACE_NAME);
+            textLocation.setText(placeName);
         }
     }
 
@@ -325,6 +413,10 @@ public class AddExpenseFragment extends Fragment {
         Member payer = (Member) spinnerPayer.getSelectedItem();
 
         Expense expense = new Expense();
+        expense.setId(expenseId);
+        if (editingExpense != null) {
+            expense.setCreatedAt(editingExpense.getCreatedAt());
+        }
         expense.setGroupId(groupId);
         expense.setPayerId(payer.getId());
         expense.setAmount(amount);
@@ -344,14 +436,19 @@ public class AddExpenseFragment extends Fragment {
         AppExecutors.runInBackground(new Runnable() {
             @Override
             public void run() {
-                final long id = repository.getExpenses().insert(expense, shares);
+                final boolean ok;
+                if (expense.getId() == Extras.NO_ID) {
+                    ok = repository.getExpenses().insert(expense, shares) != -1;
+                } else {
+                    ok = repository.getExpenses().update(expense, shares);
+                }
                 AppExecutors.runOnMainThread(new Runnable() {
                     @Override
                     public void run() {
                         if (!isAdded()) {
                             return;
                         }
-                        if (id == -1) {
+                        if (!ok) {
                             Toast.makeText(getContext(), R.string.error_generic, Toast.LENGTH_SHORT).show();
                             return;
                         }

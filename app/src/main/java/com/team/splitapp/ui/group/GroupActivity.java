@@ -36,6 +36,7 @@ public class GroupActivity extends AppCompatActivity implements View.OnClickList
     private static final String KEY_SELECTED_TAB = "selected_tab";
 
     private static final String BACK_STACK_ADD_EXPENSE = "add_expense";
+    private static final String BACK_STACK_EDIT_EXPENSE = "edit_expense";
 
     private long groupId;
     private String groupName = "";
@@ -126,17 +127,25 @@ public class GroupActivity extends AppCompatActivity implements View.OnClickList
 
     private void updateTitle() {
         if (isAddExpenseOpen()) {
-            setTitle(R.string.title_add_expense);
+            String name = getSupportFragmentManager().getBackStackEntryAt(0).getName();
+            if (BACK_STACK_EDIT_EXPENSE.equals(name)) {
+                setTitle(R.string.title_edit_expense);
+            } else {
+                setTitle(R.string.title_add_expense);
+            }
         } else {
             setTitle(groupName);
         }
     }
 
-    /** Opens the add-expense form on top of the tabs; Back returns to the tabs (Lecture 7). */
-    private void openAddExpense() {
+    /**
+     * Opens the expense form on top of the tabs; Back returns to the tabs (Lecture 7).
+     * Pass Extras.NO_ID to add a new expense, or an expense id to edit it.
+     */
+    public void openExpenseForm(long expenseId) {
         FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
-        transaction.replace(R.id.fragment_container, new AddExpenseFragment());
-        transaction.addToBackStack(BACK_STACK_ADD_EXPENSE);
+        transaction.replace(R.id.fragment_container, AddExpenseFragment.newInstance(expenseId));
+        transaction.addToBackStack(expenseId == Extras.NO_ID ? BACK_STACK_ADD_EXPENSE : BACK_STACK_EDIT_EXPENSE);
         transaction.commit();
     }
 
@@ -230,7 +239,7 @@ public class GroupActivity extends AppCompatActivity implements View.OnClickList
             }
             return true;
         } else if (id == R.id.action_add_expense) {
-            openAddExpense();
+            openExpenseForm(Extras.NO_ID);
             return true;
         }
         return super.onOptionsItemSelected(item);

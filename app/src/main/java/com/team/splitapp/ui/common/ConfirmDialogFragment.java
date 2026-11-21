@@ -28,9 +28,18 @@ public class ConfirmDialogFragment extends DialogFragment {
     private static final String ARG_TITLE = "title";
     private static final String ARG_MESSAGE = "message";
     private static final String ARG_ITEM_ID = "item_id";
+    private static final String ARG_POSITIVE = "positive";
 
+    /** Confirmation whose OK button says "Delete". */
     public static ConfirmDialogFragment newInstance(String title, String message, long itemId) {
+        return newInstance(title, message, itemId, null);
+    }
+
+    /** Confirmation with a custom OK button text (for example "Mark paid"). */
+    public static ConfirmDialogFragment newInstance(String title, String message, long itemId,
+                                                    String positiveText) {
         Bundle args = new Bundle();
+        args.putString(ARG_POSITIVE, positiveText);
         args.putString(ARG_TITLE, title);
         args.putString(ARG_MESSAGE, message);
         args.putLong(ARG_ITEM_ID, itemId);
@@ -48,7 +57,11 @@ public class ConfirmDialogFragment extends DialogFragment {
         builder.setTitle(args.getString(ARG_TITLE));
         builder.setMessage(args.getString(ARG_MESSAGE));
         builder.setNegativeButton(R.string.action_cancel, null);
-        builder.setPositiveButton(R.string.action_delete, new DialogInterface.OnClickListener() {
+        String positiveText = args.getString(ARG_POSITIVE);
+        if (positiveText == null) {
+            positiveText = getString(R.string.action_delete);
+        }
+        builder.setPositiveButton(positiveText, new DialogInterface.OnClickListener() {
             @Override
             public void onClick(DialogInterface dialog, int which) {
                 Listener listener = findListener();

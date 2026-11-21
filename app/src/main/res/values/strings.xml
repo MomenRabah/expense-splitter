@@ -9,6 +9,8 @@
     <string name="title_history">Payment history</string>
     <string name="title_trip_map">Trip map</string>
     <string name="title_add_expense">Add expense</string>
+    <string name="title_edit_expense">Edit expense</string>
+    <string name="title_pick_place">Pick a place</string>
 
     <!-- Menu and button actions -->
     <string name="action_add_expense">Add expense</string>
@@ -27,6 +29,8 @@
     <string name="action_pick_on_map">Pick on map</string>
     <string name="action_open_in_maps">Open in Maps</string>
     <string name="action_trip_map">Trip map</string>
+    <string name="action_use_this_place">Use this place</string>
+    <string name="action_load_demo">Load demo data</string>
 
     <!-- Groups (Mohammad) -->
     <string name="empty_groups">No groups yet. Tap Create group to add one.</string>
@@ -54,6 +58,11 @@
     <string name="empty_members">No members yet. Add the people in this group.</string>
     <string name="label_member_name">Name</string>
     <string name="label_member_phone">Phone (optional)</string>
+    <string name="title_edit_member">Edit member</string>
+    <string name="error_duplicate_member">A member with this name already exists</string>
+    <string name="error_member_used">This member has expenses or payments, so they cannot be deleted.</string>
+    <string name="confirm_delete_member_title">Delete member?</string>
+    <string name="confirm_delete_member_message">Remove %1$s from this group?</string>
 
     <!-- Expenses (Hassan) -->
     <string name="empty_expenses">No expenses yet. Tap Add expense.</string>
@@ -72,6 +81,10 @@
     <string name="expense_paid_by">Paid by %1$s</string>
     <string name="msg_add_members_first">Add members to this group first (Members tab).</string>
     <string name="msg_expense_saved">Expense saved</string>
+    <string name="msg_expense_deleted">Expense deleted</string>
+    <string name="expense_date_place">%1$s · %2$s</string>
+    <string name="confirm_delete_expense_title">Delete expense?</string>
+    <string name="confirm_delete_expense_message">\"%1$s\" will be deleted and balances will change.</string>
     <string name="error_no_participants">Choose at least one person to split with</string>
     <string name="error_shares_total">Shares add up to %1$s but the amount is %2$s</string>
 
@@ -86,9 +99,14 @@
     <string name="settle_pays">%1$s pays %2$s</string>
     <string name="history_paid_on">Paid on %1$s</string>
     <string name="settle_hint">Fewest payments to settle everyone:</string>
+    <string name="confirm_mark_paid_title">Mark as paid?</string>
+    <string name="confirm_mark_paid_message">%1$s paid %2$s %3$s?</string>
+    <string name="msg_marked_paid">Payment recorded</string>
 
     <!-- Map (Salam) -->
     <string name="location_finding">Finding your location…</string>
+    <string name="location_finding_name">Finding the place name…</string>
+    <string name="picker_hint">Tap the map to choose a place</string>
     <string name="location_permission_denied">Location permission is off. You can still save the expense without a location.</string>
     <string name="location_disabled">Location is turned off in the phone settings.</string>
     <string name="location_not_found">Could not find your location. Try again outside or later.</string>

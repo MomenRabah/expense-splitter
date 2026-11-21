@@ -49,6 +49,17 @@
             android:label="@string/title_trip_map"
             android:parentActivityName=".ui.group.GroupActivity" />
 
+        <activity
+            android:name=".location.PlacePickerActivity"
+            android:exported="false"
+            android:label="@string/title_pick_place" />
+
+        <!-- Read-only data for the backup service (Fadhlallah). Not shared with other apps. -->
+        <provider
+            android:name=".data.SplitProvider"
+            android:authorities="com.team.splitapp.provider"
+            android:exported="false" />
+
         <!-- Reminder alarm: only our own app sends to it, so it is not exported. -->
         <receiver
             android:name=".notify.ReminderReceiver"

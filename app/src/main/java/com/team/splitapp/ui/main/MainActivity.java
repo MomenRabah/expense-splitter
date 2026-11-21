@@ -1,5 +1,6 @@
 package com.team.splitapp.ui.main;
 
+import android.content.pm.ApplicationInfo;
 import android.os.Bundle;
 import android.view.ContextMenu;
 import android.view.Menu;
@@ -13,6 +14,7 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.team.splitapp.R;
+import com.team.splitapp.data.DemoData;
 import com.team.splitapp.data.SplitRepository;
 import com.team.splitapp.model.Group;
 import com.team.splitapp.notify.NotificationHelper;
@@ -109,6 +111,9 @@ public class MainActivity extends AppCompatActivity
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_main, menu);
         menu.findItem(R.id.action_show_archived).setChecked(showArchived);
+        // Demo data is only offered in debug builds, never in the submitted release APK.
+        boolean debuggable = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+        menu.findItem(R.id.action_load_demo).setVisible(debuggable);
         return true;
     }
 
@@ -122,6 +127,20 @@ public class MainActivity extends AppCompatActivity
             showArchived = !item.isChecked();
             item.setChecked(showArchived);
             loadGroups();
+            return true;
+        } else if (id == R.id.action_load_demo) {
+            AppExecutors.runInBackground(new Runnable() {
+                @Override
+                public void run() {
+                    DemoData.insert(repository);
+                    AppExecutors.runOnMainThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            loadGroups();
+                        }
+                    });
+                }
+            });
             return true;
         }
         return super.onOptionsItemSelected(item);

@@ -10,4 +10,10 @@
         android:checkable="true"
         android:title="@string/action_show_archived"
         app:showAsAction="never" />
+    <!-- Debug builds only (hidden in release): fills the report's hand-check example. -->
+    <item
+        android:id="@+id/action_load_demo"
+        android:title="@string/action_load_demo"
+        android:visible="false"
+        app:showAsAction="never" />
 </menu>

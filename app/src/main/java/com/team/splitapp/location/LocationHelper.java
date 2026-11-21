@@ -100,6 +100,14 @@ public class LocationHelper {
         }
     }
 
+    /** Finds a place name for a point the user tapped on the map. Result on the UI thread. */
+    public static void findPlaceName(Context context, double lat, double lng, Callback callback) {
+        Location location = new Location("map");
+        location.setLatitude(lat);
+        location.setLongitude(lng);
+        findPlaceName(context.getApplicationContext(), location, callback);
+    }
+
     /** Reverse geocoding (Lecture 13) on a background thread, because Geocoder can be slow. */
     private static void findPlaceName(final Context context, final Location location, final Callback callback) {
         AppExecutors.runInBackground(new Runnable() {
