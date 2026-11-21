@@ -16,6 +16,7 @@ import androidx.fragment.app.FragmentTransaction;
 
 import com.team.splitapp.R;
 import com.team.splitapp.data.SplitRepository;
+import com.team.splitapp.location.MapActivity;
 import com.team.splitapp.model.Group;
 import com.team.splitapp.util.AppExecutors;
 import com.team.splitapp.util.Extras;
@@ -37,6 +38,7 @@ public class GroupActivity extends AppCompatActivity implements View.OnClickList
 
     private static final String BACK_STACK_ADD_EXPENSE = "add_expense";
     private static final String BACK_STACK_EDIT_EXPENSE = "edit_expense";
+    private static final String BACK_STACK_HISTORY = "history";
 
     private long groupId;
     private String groupName = "";
@@ -121,15 +123,18 @@ public class GroupActivity extends AppCompatActivity implements View.OnClickList
         });
     }
 
-    private boolean isAddExpenseOpen() {
+    /** True while a screen opened on top of the tabs (expense form or history) is showing. */
+    private boolean isOverlayOpen() {
         return getSupportFragmentManager().getBackStackEntryCount() > 0;
     }
 
     private void updateTitle() {
-        if (isAddExpenseOpen()) {
+        if (isOverlayOpen()) {
             String name = getSupportFragmentManager().getBackStackEntryAt(0).getName();
             if (BACK_STACK_EDIT_EXPENSE.equals(name)) {
                 setTitle(R.string.title_edit_expense);
+            } else if (BACK_STACK_HISTORY.equals(name)) {
+                setTitle(R.string.title_history);
             } else {
                 setTitle(R.string.title_add_expense);
             }
@@ -138,15 +143,25 @@ public class GroupActivity extends AppCompatActivity implements View.OnClickList
         }
     }
 
+    /** Opens a fragment on top of the tabs; Back returns to the tabs (Lecture 7 back stack). */
+    private void openOverlay(Fragment fragment, String name) {
+        FragmentManager manager = getSupportFragmentManager();
+        if (isOverlayOpen()) {
+            manager.popBackStackImmediate(); // only one screen on top at a time
+        }
+        FragmentTransaction transaction = manager.beginTransaction();
+        transaction.replace(R.id.fragment_container, fragment);
+        transaction.addToBackStack(name);
+        transaction.commit();
+    }
+
     /**
      * Opens the expense form on top of the tabs; Back returns to the tabs (Lecture 7).
      * Pass Extras.NO_ID to add a new expense, or an expense id to edit it.
      */
     public void openExpenseForm(long expenseId) {
-        FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
-        transaction.replace(R.id.fragment_container, AddExpenseFragment.newInstance(expenseId));
-        transaction.addToBackStack(expenseId == Extras.NO_ID ? BACK_STACK_ADD_EXPENSE : BACK_STACK_EDIT_EXPENSE);
-        transaction.commit();
+        openOverlay(AddExpenseFragment.newInstance(expenseId),
+                expenseId == Extras.NO_ID ? BACK_STACK_ADD_EXPENSE : BACK_STACK_EDIT_EXPENSE);
     }
 
     @Override
@@ -173,8 +188,8 @@ public class GroupActivity extends AppCompatActivity implements View.OnClickList
         } else {
             tab = TAB_EXPENSES;
         }
-        if (isAddExpenseOpen()) {
-            // Leave the form first, then show the chosen tab.
+        if (isOverlayOpen()) {
+            // Leave the form/history first, then show the chosen tab.
             getSupportFragmentManager().popBackStackImmediate();
             showTab(tab);
         } else if (tab != selectedTab) {
@@ -223,7 +238,11 @@ public class GroupActivity extends AppCompatActivity implements View.OnClickList
     public boolean onPrepareOptionsMenu(Menu menu) {
         MenuItem addExpense = menu.findItem(R.id.action_add_expense);
         if (addExpense != null) {
-            addExpense.setVisible(selectedTab == TAB_EXPENSES && !isAddExpenseOpen());
+            addExpense.setVisible(selectedTab == TAB_EXPENSES && !isOverlayOpen());
+        }
+        MenuItem history = menu.findItem(R.id.action_history);
+        if (history != null) {
+            history.setVisible(!isOverlayOpen());
         }
         return super.onPrepareOptionsMenu(menu);
     }
@@ -232,14 +251,21 @@ public class GroupActivity extends AppCompatActivity implements View.OnClickList
     public boolean onOptionsItemSelected(MenuItem item) {
         int id = item.getItemId();
         if (id == android.R.id.home) {
-            if (isAddExpenseOpen()) {
-                getSupportFragmentManager().popBackStack(); // Up from the form: back to the tabs
+            if (isOverlayOpen()) {
+                getSupportFragmentManager().popBackStack(); // Up from form/history: back to the tabs
             } else {
                 finish(); // Up from the tabs: back to the groups list
             }
             return true;
         } else if (id == R.id.action_add_expense) {
             openExpenseForm(Extras.NO_ID);
+            return true;
+        } else if (id == R.id.action_history) {
+            openOverlay(new HistoryFragment(), BACK_STACK_HISTORY);
+            return true;
+        } else if (id == R.id.action_trip_map) {
+            // Explicit intent with the group id (Lecture 5).
+            startActivity(MapActivity.newIntent(this, groupId));
             return true;
         }
         return super.onOptionsItemSelected(item);

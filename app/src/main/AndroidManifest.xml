@@ -13,6 +13,31 @@
     <!-- Set reminders again after the phone restarts (Ahmed) -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- Import members from contacts (Mohammad) -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+
+    <!-- Android 11+ hides other apps unless we say which intents we use. Without this,
+         resolveActivity() would return null even when an app exists. -->
+    <queries>
+        <!-- Pick a contact (Mohammad) -->
+        <intent>
+            <action android:name="android.intent.action.PICK" />
+            <data android:mimeType="vnd.android.cursor.dir/contact" />
+        </intent>
+        <!-- Share summary (Abdullah) -->
+        <intent>
+            <action android:name="android.intent.action.SEND" />
+            <data android:mimeType="text/plain" />
+        </intent>
+        <!-- Open a place in a maps app (Salam) -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="geo" />
+        </intent>
+        <!-- WhatsApp button (Abdullah) -->
+        <package android:name="com.whatsapp" />
+    </queries>
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"

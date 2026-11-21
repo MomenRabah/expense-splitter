@@ -60,6 +60,8 @@
     <string name="label_member_phone">Phone (optional)</string>
     <string name="title_edit_member">Edit member</string>
     <string name="error_duplicate_member">A member with this name already exists</string>
+    <string name="contacts_permission_denied">Contacts permission is off. You can still add members by typing their names.</string>
+    <string name="error_no_contacts_app">No contacts app was found on this phone.</string>
     <string name="error_member_used">This member has expenses or payments, so they cannot be deleted.</string>
     <string name="confirm_delete_member_title">Delete member?</string>
     <string name="confirm_delete_member_message">Remove %1$s from this group?</string>
@@ -102,6 +104,17 @@
     <string name="confirm_mark_paid_title">Mark as paid?</string>
     <string name="confirm_mark_paid_message">%1$s paid %2$s %3$s?</string>
     <string name="msg_marked_paid">Payment recorded</string>
+    <string name="history_paid">%1$s paid %2$s</string>
+    <string name="share_subject">Expense summary</string>
+    <string name="share_title">%1$s: expense summary</string>
+    <string name="share_balances_header">Balances:</string>
+    <string name="share_balance_line">• %1$s: %2$s</string>
+    <string name="share_settle_header">To settle up:</string>
+    <string name="share_payment_line">• %1$s pays %2$s %3$s</string>
+    <string name="error_no_share_app">No app on this phone can share text.</string>
+    <string name="error_no_whatsapp">WhatsApp is not installed. Choose another app.</string>
+    <string name="notifications_off">Allow notifications for SplitApp to get reminders.</string>
+    <string name="msg_reminder_set">Reminder set for %1$s</string>
 
     <!-- Map (Salam) -->
     <string name="location_finding">Finding your location…</string>
@@ -110,6 +123,8 @@
     <string name="location_permission_denied">Location permission is off. You can still save the expense without a location.</string>
     <string name="location_disabled">Location is turned off in the phone settings.</string>
     <string name="location_not_found">Could not find your location. Try again outside or later.</string>
+    <string name="map_no_locations">No expense in this group has a location yet.</string>
+    <string name="error_no_maps_app">No maps app was found on this phone.</string>
     <string name="offline_banner">You are offline. Map tiles may not load, but locations are still saved.</string>
 
     <!-- Notifications (Ahmed) -->
@@ -127,6 +142,4 @@
     <!-- Currency code, stored data: not translated -->
     <string name="currency_sar" translatable="false">SAR</string>
 
-    <!-- Placeholder for buttons whose feature lands on a later day -->
-    <string name="msg_coming_soon">Coming soon</string>
 </resources>

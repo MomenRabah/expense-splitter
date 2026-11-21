@@ -31,7 +31,10 @@ public class AddMemberDialogFragment extends DialogFragment {
     private EditText editName;
     private EditText editPhone;
 
-    /** member == null adds a new member; otherwise it is renamed. */
+    /**
+     * member == null adds a new member; a member with an id is renamed;
+     * a member with id Extras.NO_ID is a new member with the fields filled in (contact import).
+     */
     public static AddMemberDialogFragment newInstance(long groupId, Member member) {
         Bundle args = new Bundle();
         args.putLong(ARG_GROUP_ID, groupId);
@@ -54,7 +57,9 @@ public class AddMemberDialogFragment extends DialogFragment {
         editPhone = view.findViewById(R.id.edit_member_phone);
 
         boolean renaming = getMemberId() != Extras.NO_ID;
-        if (renaming && savedInstanceState == null) {
+        boolean prefilled = getArguments().getString(ARG_NAME) != null;
+        // Fill the fields only the first time; after rotation the EditTexts restore themselves.
+        if (prefilled && savedInstanceState == null) {
             editName.setText(getArguments().getString(ARG_NAME));
             editPhone.setText(getArguments().getString(ARG_PHONE));
         }

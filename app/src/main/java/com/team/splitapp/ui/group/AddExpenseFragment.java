@@ -48,6 +48,18 @@ public class AddExpenseFragment extends Fragment {
     private static final String ARG_EXPENSE_ID = "expense_id";
     private static final int REQUEST_PICK_PLACE = 300;
 
+    // Keys for onSaveInstanceState: the half-typed form survives rotation and
+    // "Don't keep activities". Description and amount restore themselves (they have ids).
+    private static final String KEY_DATE = "date";
+    private static final String KEY_HAS_LOCATION = "has_location";
+    private static final String KEY_LAT = "lat";
+    private static final String KEY_LNG = "lng";
+    private static final String KEY_PLACE_NAME = "place_name";
+    private static final String KEY_CREATED_AT = "created_at";
+    private static final String KEY_PAYER_POSITION = "payer_position";
+    private static final String KEY_CHECKED = "checked";
+    private static final String KEY_SHARES = "shares";
+
     /** expenseId = Extras.NO_ID for a new expense, or the id of the expense to edit. */
     public static AddExpenseFragment newInstance(long expenseId) {
         Bundle args = new Bundle();
@@ -67,8 +79,10 @@ public class AddExpenseFragment extends Fragment {
 
     private long groupId;
     private long expenseId = Extras.NO_ID;
-    /** The expense being edited (null when adding); keeps its created_at time. */
-    private Expense editingExpense;
+    /** created_at of the expense being edited (0 when adding), kept when saving. */
+    private long editingCreatedAt = 0;
+    /** The saved form after rotation; applied once the members are loaded again. */
+    private Bundle restoredState;
     private ArrayList<Member> members = new ArrayList<>();
     /** One CheckBox and one share EditText per member, in the same order as members. */
     private ArrayList<CheckBox> participantChecks = new ArrayList<>();
@@ -134,8 +148,18 @@ public class AddExpenseFragment extends Fragment {
             }
         });
 
-        // TODO(Hassan, day 4): restore half-typed state (date, checked participants, shares,
-        // location) from savedInstanceState after rotation.
+        if (savedInstanceState != null) {
+            restoredState = savedInstanceState;
+            selectedDate = savedInstanceState.getLong(KEY_DATE, selectedDate);
+            hasLocation = savedInstanceState.getBoolean(KEY_HAS_LOCATION, false);
+            lat = savedInstanceState.getDouble(KEY_LAT);
+            lng = savedInstanceState.getDouble(KEY_LNG);
+            placeName = savedInstanceState.getString(KEY_PLACE_NAME);
+            editingCreatedAt = savedInstanceState.getLong(KEY_CREATED_AT, 0);
+            if (hasLocation) {
+                textLocation.setText(placeName);
+            }
+        }
         showDate();
         loadMembers();
         return view;
@@ -165,7 +189,10 @@ public class AddExpenseFragment extends Fragment {
                             return;
                         }
                         onMembersLoaded(loaded);
-                        if (loadedExpense != null) {
+                        if (restoredState != null) {
+                            // After rotation: put back what the user had typed, not the saved expense.
+                            applyRestoredState(restoredState);
+                        } else if (loadedExpense != null) {
                             fillForm(loadedExpense, loadedShares);
                         }
                     }
@@ -208,9 +235,56 @@ public class AddExpenseFragment extends Fragment {
         updateShareFieldsVisibility();
     }
 
+    @Override
+    public void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putLong(KEY_DATE, selectedDate);
+        outState.putBoolean(KEY_HAS_LOCATION, hasLocation);
+        outState.putDouble(KEY_LAT, lat);
+        outState.putDouble(KEY_LNG, lng);
+        outState.putString(KEY_PLACE_NAME, placeName);
+        outState.putLong(KEY_CREATED_AT, editingCreatedAt);
+
+        if (participantChecks.size() > 0) {
+            boolean[] checked = new boolean[participantChecks.size()];
+            String[] shares = new String[participantShares.size()];
+            for (int i = 0; i < checked.length; i++) {
+                checked[i] = participantChecks.get(i).isChecked();
+                shares[i] = participantShares.get(i).getText().toString();
+            }
+            outState.putBooleanArray(KEY_CHECKED, checked);
+            outState.putStringArray(KEY_SHARES, shares);
+            outState.putInt(KEY_PAYER_POSITION, spinnerPayer.getSelectedItemPosition());
+        } else if (restoredState != null && restoredState.containsKey(KEY_CHECKED)) {
+            // Rotated again before the members finished loading: keep the earlier copy.
+            outState.putBooleanArray(KEY_CHECKED, restoredState.getBooleanArray(KEY_CHECKED));
+            outState.putStringArray(KEY_SHARES, restoredState.getStringArray(KEY_SHARES));
+            outState.putInt(KEY_PAYER_POSITION, restoredState.getInt(KEY_PAYER_POSITION));
+        }
+    }
+
+    /** Puts back the participants, shares and payer saved in onSaveInstanceState. */
+    private void applyRestoredState(Bundle state) {
+        boolean[] checked = state.getBooleanArray(KEY_CHECKED);
+        String[] shares = state.getStringArray(KEY_SHARES);
+        // Only if the member list is the same size (nobody was added or removed meanwhile).
+        if (checked != null && shares != null && checked.length == members.size()) {
+            for (int i = 0; i < checked.length; i++) {
+                participantChecks.get(i).setChecked(checked[i]);
+                participantShares.get(i).setText(shares[i]);
+            }
+            int payer = state.getInt(KEY_PAYER_POSITION, 0);
+            if (payer >= 0 && payer < members.size()) {
+                spinnerPayer.setSelection(payer);
+            }
+        }
+        updateShareFieldsVisibility();
+        restoredState = null;
+    }
+
     /** Edit mode: puts the saved expense into the form. */
     private void fillForm(Expense expense, ArrayList<ExpenseShare> shares) {
-        editingExpense = expense;
+        editingCreatedAt = expense.getCreatedAt();
         editDescription.setText(expense.getDescription());
         editAmount.setText(Money.format(expense.getAmount()));
         selectedDate = expense.getDate();
@@ -414,9 +488,7 @@ public class AddExpenseFragment extends Fragment {
 
         Expense expense = new Expense();
         expense.setId(expenseId);
-        if (editingExpense != null) {
-            expense.setCreatedAt(editingExpense.getCreatedAt());
-        }
+        expense.setCreatedAt(editingCreatedAt);
         expense.setGroupId(groupId);
         expense.setPayerId(payer.getId());
         expense.setAmount(amount);

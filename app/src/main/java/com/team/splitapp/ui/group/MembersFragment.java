@@ -1,6 +1,14 @@
 package com.team.splitapp.ui.group;
 
+import android.Manifest;
+import android.app.Activity;
+import android.content.ContentResolver;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.database.Cursor;
+import android.net.Uri;
 import android.os.Bundle;
+import android.provider.ContactsContract;
 import android.view.ContextMenu;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
@@ -11,6 +19,7 @@ import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import com.team.splitapp.R;
@@ -18,6 +27,7 @@ import com.team.splitapp.data.SplitRepository;
 import com.team.splitapp.model.Member;
 import com.team.splitapp.ui.common.ConfirmDialogFragment;
 import com.team.splitapp.util.AppExecutors;
+import com.team.splitapp.util.Extras;
 
 import java.util.ArrayList;
 
@@ -29,6 +39,8 @@ public class MembersFragment extends Fragment implements ConfirmDialogFragment.L
 
     private static final String TAG_MEMBER_DIALOG = "member_dialog";
     private static final String TAG_DELETE_MEMBER = "delete_member";
+    private static final int REQUEST_CONTACTS_PERMISSION = 400;
+    private static final int REQUEST_PICK_CONTACT = 401;
 
     private ListView listView;
     private MemberAdapter adapter;
@@ -67,8 +79,7 @@ public class MembersFragment extends Fragment implements ConfirmDialogFragment.L
         view.findViewById(R.id.button_import_contact).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                // TODO(Mohammad, day 4): ACTION_PICK from contacts.
-                Toast.makeText(getContext(), R.string.msg_coming_soon, Toast.LENGTH_SHORT).show();
+                onImportContactClicked();
             }
         });
 
@@ -96,6 +107,124 @@ public class MembersFragment extends Fragment implements ConfirmDialogFragment.L
                 });
             }
         });
+    }
+
+    // ---------------------------------------------------------------- import from contacts
+
+    private void onImportContactClicked() {
+        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.READ_CONTACTS)
+                == PackageManager.PERMISSION_GRANTED) {
+            pickContact();
+        } else {
+            requestPermissions(new String[]{Manifest.permission.READ_CONTACTS}, REQUEST_CONTACTS_PERMISSION);
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != REQUEST_CONTACTS_PERMISSION) {
+            return;
+        }
+        if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            pickContact();
+        } else {
+            // T9: explain, and members can still be added by hand.
+            Toast.makeText(getContext(), R.string.contacts_permission_denied, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    /** Implicit intent ACTION_PICK on the contacts provider (Lecture 5 + Lecture 9). */
+    private void pickContact() {
+        Intent intent = new Intent(Intent.ACTION_PICK, ContactsContract.Contacts.CONTENT_URI);
+        // Resolve test: only start it if some app on the phone can handle it.
+        if (intent.resolveActivity(requireActivity().getPackageManager()) != null) {
+            startActivityForResult(intent, REQUEST_PICK_CONTACT);
+        } else {
+            Toast.makeText(getContext(), R.string.error_no_contacts_app, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQUEST_PICK_CONTACT || resultCode != Activity.RESULT_OK
+                || data == null || data.getData() == null) {
+            return;
+        }
+        final Uri contactUri = data.getData();
+        final ContentResolver resolver = requireContext().getContentResolver();
+        AppExecutors.runInBackground(new Runnable() {
+            @Override
+            public void run() {
+                final Member member = readContact(resolver, contactUri);
+                AppExecutors.runOnMainThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (!isAdded()) {
+                            return;
+                        }
+                        if (member == null) {
+                            Toast.makeText(getContext(), R.string.error_generic, Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                        // Let the user check the name before saving; the dialog also checks duplicates.
+                        AddMemberDialogFragment.newInstance(groupId, member)
+                                .show(getChildFragmentManager(), TAG_MEMBER_DIALOG);
+                    }
+                });
+            }
+        });
+    }
+
+    /** Reads name and first phone number of the picked contact with the ContentResolver. */
+    private Member readContact(ContentResolver resolver, Uri contactUri) {
+        String[] projection = {
+                ContactsContract.Contacts._ID,
+                ContactsContract.Contacts.DISPLAY_NAME,
+                ContactsContract.Contacts.HAS_PHONE_NUMBER
+        };
+        String contactId;
+        String name;
+        boolean hasPhone;
+        Cursor cursor = resolver.query(contactUri, projection, null, null, null);
+        if (cursor == null) {
+            return null;
+        }
+        try {
+            if (!cursor.moveToFirst()) {
+                return null;
+            }
+            contactId = cursor.getString(cursor.getColumnIndexOrThrow(ContactsContract.Contacts._ID));
+            name = cursor.getString(cursor.getColumnIndexOrThrow(ContactsContract.Contacts.DISPLAY_NAME));
+            hasPhone = cursor.getInt(cursor.getColumnIndexOrThrow(ContactsContract.Contacts.HAS_PHONE_NUMBER)) > 0;
+        } finally {
+            cursor.close();
+        }
+
+        String phone = null;
+        if (hasPhone) {
+            Cursor phones = resolver.query(ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                    new String[]{ContactsContract.CommonDataKinds.Phone.NUMBER},
+                    ContactsContract.CommonDataKinds.Phone.CONTACT_ID + " = ?",
+                    new String[]{contactId}, null);
+            if (phones != null) {
+                try {
+                    if (phones.moveToFirst()) {
+                        phone = phones.getString(0);
+                    }
+                } finally {
+                    phones.close();
+                }
+            }
+        }
+
+        Member member = new Member();
+        member.setId(Extras.NO_ID); // new member, fields filled in
+        member.setGroupId(groupId);
+        member.setName(name == null ? "" : name);
+        member.setPhone(phone);
+        return member;
     }
 
     // ---------------------------------------------------------------- long-press: delete
