@@ -16,6 +16,9 @@ public class Expense {
     private String placeName; // may be null
     private long createdAt;
 
+    // Not a database column: filled in by a JOIN/COUNT query, for display only.
+    private String payerName; // name of the member who paid
+
     public Expense() {
     }
 
@@ -114,4 +117,12 @@ public class Expense {
     public void setCreatedAt(long createdAt) {
         this.createdAt = createdAt;
     }
+    public String getPayerName() {
+        return payerName;
+    }
+
+    public void setPayerName(String payerName) {
+        this.payerName = payerName;
+    }
+
 }

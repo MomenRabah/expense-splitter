@@ -10,6 +10,9 @@ public class Group {
     private boolean archived;
     private long createdAt; // milliseconds since 1970
 
+    // Not a database column: filled in by a JOIN/COUNT query, for display only.
+    private int memberCount; // number of members
+
     public Group() {
     }
 
@@ -65,4 +68,12 @@ public class Group {
     public String toString() {
         return name;
     }
+    public int getMemberCount() {
+        return memberCount;
+    }
+
+    public void setMemberCount(int memberCount) {
+        this.memberCount = memberCount;
+    }
+
 }

@@ -10,6 +10,9 @@
     <!-- Notifications, Android 13+ (Ahmed) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Set reminders again after the phone restarts (Ahmed) -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -45,6 +48,20 @@
             android:exported="false"
             android:label="@string/title_trip_map"
             android:parentActivityName=".ui.group.GroupActivity" />
+
+        <!-- Reminder alarm: only our own app sends to it, so it is not exported. -->
+        <receiver
+            android:name=".notify.ReminderReceiver"
+            android:exported="false" />
+
+        <!-- BOOT_COMPLETED comes from the system, so the receiver must be exported. -->
+        <receiver
+            android:name=".notify.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
 
     </application>
 

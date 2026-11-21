@@ -15,6 +15,9 @@ import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
 import com.team.splitapp.R;
+import com.team.splitapp.data.SplitRepository;
+import com.team.splitapp.model.Group;
+import com.team.splitapp.util.AppExecutors;
 import com.team.splitapp.util.Extras;
 
 /**
@@ -32,7 +35,10 @@ public class GroupActivity extends AppCompatActivity implements View.OnClickList
     /** Key used to remember the selected tab across rotation (onSaveInstanceState). */
     private static final String KEY_SELECTED_TAB = "selected_tab";
 
+    private static final String BACK_STACK_ADD_EXPENSE = "add_expense";
+
     private long groupId;
+    private String groupName = "";
     private int selectedTab = TAB_EXPENSES;
     private Button[] tabButtons;
 
@@ -70,6 +76,15 @@ public class GroupActivity extends AppCompatActivity implements View.OnClickList
             button.setOnClickListener(this);
         }
 
+        // When the add-expense form opens or closes, update the title and the menu.
+        getSupportFragmentManager().addOnBackStackChangedListener(new FragmentManager.OnBackStackChangedListener() {
+            @Override
+            public void onBackStackChanged() {
+                updateTitle();
+                invalidateOptionsMenu();
+            }
+        });
+
         if (savedInstanceState == null) {
             // First launch: add the first tab.
             showTab(TAB_EXPENSES);
@@ -79,6 +94,50 @@ public class GroupActivity extends AppCompatActivity implements View.OnClickList
             selectedTab = savedInstanceState.getInt(KEY_SELECTED_TAB, TAB_EXPENSES);
             updateTabButtons();
         }
+        loadGroupName();
+    }
+
+    private void loadGroupName() {
+        final SplitRepository repository = SplitRepository.getInstance(this);
+        AppExecutors.runInBackground(new Runnable() {
+            @Override
+            public void run() {
+                final Group group = repository.getGroups().getById(groupId);
+                AppExecutors.runOnMainThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (group == null) {
+                            // The group was deleted: nothing to show.
+                            Toast.makeText(GroupActivity.this, R.string.error_no_group, Toast.LENGTH_SHORT).show();
+                            finish();
+                            return;
+                        }
+                        groupName = group.getName();
+                        updateTitle();
+                    }
+                });
+            }
+        });
+    }
+
+    private boolean isAddExpenseOpen() {
+        return getSupportFragmentManager().getBackStackEntryCount() > 0;
+    }
+
+    private void updateTitle() {
+        if (isAddExpenseOpen()) {
+            setTitle(R.string.title_add_expense);
+        } else {
+            setTitle(groupName);
+        }
+    }
+
+    /** Opens the add-expense form on top of the tabs; Back returns to the tabs (Lecture 7). */
+    private void openAddExpense() {
+        FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
+        transaction.replace(R.id.fragment_container, new AddExpenseFragment());
+        transaction.addToBackStack(BACK_STACK_ADD_EXPENSE);
+        transaction.commit();
     }
 
     @Override
@@ -105,7 +164,11 @@ public class GroupActivity extends AppCompatActivity implements View.OnClickList
         } else {
             tab = TAB_EXPENSES;
         }
-        if (tab != selectedTab) {
+        if (isAddExpenseOpen()) {
+            // Leave the form first, then show the chosen tab.
+            getSupportFragmentManager().popBackStackImmediate();
+            showTab(tab);
+        } else if (tab != selectedTab) {
             showTab(tab);
         }
     }
@@ -151,7 +214,7 @@ public class GroupActivity extends AppCompatActivity implements View.OnClickList
     public boolean onPrepareOptionsMenu(Menu menu) {
         MenuItem addExpense = menu.findItem(R.id.action_add_expense);
         if (addExpense != null) {
-            addExpense.setVisible(selectedTab == TAB_EXPENSES);
+            addExpense.setVisible(selectedTab == TAB_EXPENSES && !isAddExpenseOpen());
         }
         return super.onPrepareOptionsMenu(menu);
     }
@@ -160,11 +223,14 @@ public class GroupActivity extends AppCompatActivity implements View.OnClickList
     public boolean onOptionsItemSelected(MenuItem item) {
         int id = item.getItemId();
         if (id == android.R.id.home) {
-            finish(); // Up arrow: back to the groups list
+            if (isAddExpenseOpen()) {
+                getSupportFragmentManager().popBackStack(); // Up from the form: back to the tabs
+            } else {
+                finish(); // Up from the tabs: back to the groups list
+            }
             return true;
         } else if (id == R.id.action_add_expense) {
-            // TODO(Hassan): open AddExpenseFragment for groupId.
-            Toast.makeText(this, R.string.msg_add_expense_coming, Toast.LENGTH_SHORT).show();
+            openAddExpense();
             return true;
         }
         return super.onOptionsItemSelected(item);

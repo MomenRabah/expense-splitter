@@ -26,12 +26,4 @@
             android:text="@string/empty_groups" />
     </FrameLayout>
 
-    <!-- Skeleton only: remove once creating groups works (day 2). -->
-    <Button
-        android:id="@+id/button_open_demo_group"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_margin="@dimen/space_medium"
-        android:text="@string/action_open_demo_group" />
-
 </LinearLayout>
