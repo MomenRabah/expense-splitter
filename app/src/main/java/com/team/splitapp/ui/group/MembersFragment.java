@@ -32,7 +32,7 @@ import com.team.splitapp.util.Extras;
 import java.util.ArrayList;
 
 /**
- * Members tab of {@link GroupActivity}. Owner: Mohammad.
+ * Members tab of {@link GroupActivity}.
  * Tap a member to rename; long-press to delete (blocked if the member is in an expense).
  */
 public class MembersFragment extends Fragment implements ConfirmDialogFragment.Listener {

@@ -11,7 +11,7 @@ import com.team.splitapp.model.Group;
 import java.util.ArrayList;
 
 /**
- * Reads and writes the groups table. Owner: Fadhlallah.
+ * Reads and writes the groups table.
  * Call every method from a background thread (AppExecutors.runInBackground).
  */
 public class GroupDao {

@@ -13,7 +13,7 @@ import com.team.splitapp.model.Member;
 import java.util.ArrayList;
 
 /**
- * Reads and writes the members table. Owner: Fadhlallah.
+ * Reads and writes the members table.
  * Call every method from a background thread (AppExecutors.runInBackground).
  */
 public class MemberDao {

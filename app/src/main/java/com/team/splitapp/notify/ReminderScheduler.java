@@ -8,7 +8,7 @@ import android.content.Intent;
 import com.team.splitapp.util.Extras;
 
 /**
- * Sets and cancels the "time to settle up" alarm of a group. Owner: Ahmed.
+ * Sets and cancels the "time to settle up" alarm of a group.
  *
  * When the alarm goes off, Android sends a broadcast to {@link ReminderReceiver}.
  * There is one alarm per group: the group id is used as the request code.

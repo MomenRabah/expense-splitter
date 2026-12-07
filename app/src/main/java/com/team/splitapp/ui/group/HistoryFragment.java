@@ -17,7 +17,7 @@ import com.team.splitapp.util.AppExecutors;
 import java.util.ArrayList;
 
 /**
- * Payment history: every settlement marked as paid, newest first. Owner: Abdullah.
+ * Payment history: every settlement marked as paid, newest first.
  * Opened from the group menu on top of the tabs (back stack), like the expense form.
  */
 public class HistoryFragment extends Fragment {

@@ -15,7 +15,7 @@ import java.text.DateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 
-/** Shows each expense as a card (item_expense.xml). Owner: Hassan. */
+/** Shows each expense as a card (item_expense.xml). */
 public class ExpenseAdapter extends ArrayAdapter<Expense> {
 
     private String currency;

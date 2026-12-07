@@ -1,6 +1,6 @@
 package com.team.splitapp.model;
 
-/** A payment between two members. Only "paid" settlements change balances. Owner: Fadhlallah. */
+/** A payment between two members. Only "paid" settlements change balances. */
 public class Settlement {
 
     private long id; // _id

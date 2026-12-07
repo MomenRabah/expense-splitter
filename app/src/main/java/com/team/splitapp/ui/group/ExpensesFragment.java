@@ -22,7 +22,7 @@ import com.team.splitapp.util.AppExecutors;
 import java.util.ArrayList;
 
 /**
- * Expenses tab of {@link GroupActivity}. Owner: Hassan.
+ * Expenses tab of {@link GroupActivity}.
  * Newest first. Tap to edit; long-press for Edit / Delete.
  */
 public class ExpensesFragment extends Fragment implements ConfirmDialogFragment.Listener {

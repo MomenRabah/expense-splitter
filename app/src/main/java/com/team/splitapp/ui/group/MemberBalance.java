@@ -1,6 +1,6 @@
 package com.team.splitapp.ui.group;
 
-/** One row of the Balances tab: a member's name and balance in halalas. Owner: Abdullah. */
+/** One row of the Balances tab: a member's name and balance in halalas. */
 public class MemberBalance {
 
     private String name;

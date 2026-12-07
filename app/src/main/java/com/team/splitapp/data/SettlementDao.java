@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 /**
- * Reads and writes payments between members. Owner: Fadhlallah.
+ * Reads and writes payments between members.
  *
  * "paid" rows are real payments and change balances.
  * "pending" rows are only used to remember a reminder time (remind_at).

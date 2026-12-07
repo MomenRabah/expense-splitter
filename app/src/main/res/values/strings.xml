@@ -7,10 +7,10 @@
     <string name="tab_settle">Settle</string>
     <string name="tab_members">Members</string>
     <string name="title_history">Payment history</string>
-    <string name="title_trip_map">Trip map</string>
+    <string name="title_trip_map">Trip places</string>
     <string name="title_add_expense">Add expense</string>
     <string name="title_edit_expense">Edit expense</string>
-    <string name="title_pick_place">Pick a place</string>
+    <string name="title_pick_place">Search for a place</string>
 
     <!-- Menu and button actions -->
     <string name="action_add_expense">Add expense</string>
@@ -26,13 +26,10 @@
     <string name="action_set_reminder">Remind me</string>
     <string name="action_history">History</string>
     <string name="action_use_my_location">Use my location</string>
-    <string name="action_pick_on_map">Pick on map</string>
-    <string name="action_open_in_maps">Open in Maps</string>
-    <string name="action_trip_map">Trip map</string>
-    <string name="action_use_this_place">Use this place</string>
+    <string name="action_trip_map">Trip places</string>
     <string name="action_load_demo">Load demo data</string>
 
-    <!-- Groups (Mohammad) -->
+    <!-- Groups -->
     <string name="empty_groups">No groups yet. Tap Create group to add one.</string>
     <string name="label_group_name">Group name</string>
     <string name="hint_group_name">e.g. Riyadh trip</string>
@@ -54,7 +51,7 @@
         <item quantity="other">%d members</item>
     </plurals>
 
-    <!-- Members (Mohammad) -->
+    <!-- Members -->
     <string name="empty_members">No members yet. Add the people in this group.</string>
     <string name="label_member_name">Name</string>
     <string name="label_member_phone">Phone (optional)</string>
@@ -66,7 +63,7 @@
     <string name="confirm_delete_member_title">Delete member?</string>
     <string name="confirm_delete_member_message">Remove %1$s from this group?</string>
 
-    <!-- Expenses (Hassan) -->
+    <!-- Expenses -->
     <string name="empty_expenses">No expenses yet. Tap Add expense.</string>
     <string name="label_description">Description</string>
     <string name="hint_description">e.g. Dinner</string>
@@ -90,7 +87,7 @@
     <string name="error_no_participants">Choose at least one person to split with</string>
     <string name="error_shares_total">Shares add up to %1$s but the amount is %2$s</string>
 
-    <!-- Balances, settle, history (Abdullah) -->
+    <!-- Balances, settle, history -->
     <string name="empty_balances">Add expenses to see who owes what.</string>
     <string name="empty_settle">Everyone is settled up.</string>
     <string name="empty_history">No payments yet.</string>
@@ -116,24 +113,32 @@
     <string name="notifications_off">Allow notifications for SplitApp to get reminders.</string>
     <string name="msg_reminder_set">Reminder set for %1$s</string>
 
-    <!-- Map (Salam) -->
+    <!-- Location and places -->
     <string name="location_finding">Finding your location…</string>
-    <string name="location_finding_name">Finding the place name…</string>
-    <string name="picker_hint">Tap the map to choose a place</string>
     <string name="location_permission_denied">Location permission is off. You can still save the expense without a location.</string>
     <string name="location_disabled">Location is turned off in the phone settings.</string>
     <string name="location_not_found">Could not find your location. Try again outside or later.</string>
     <string name="map_no_locations">No expense in this group has a location yet.</string>
     <string name="error_no_maps_app">No maps app was found on this phone.</string>
-    <string name="offline_banner">You are offline. Map tiles may not load, but locations are still saved.</string>
+    <string name="action_search_place">Search place</string>
+    <string name="action_search">Search</string>
+    <string name="action_show_all_on_map">Show all on map</string>
+    <string name="hint_place_search">Place name, e.g. Riyadh Boulevard</string>
+    <string name="search_tip">Tap a place to use it. Long-press to see it in your maps app.</string>
+    <string name="search_searching">Searching…</string>
+    <string name="search_no_results">No places found. Try another name.</string>
+    <string name="search_failed">Place search needs internet. Check your connection.</string>
+    <string name="error_no_geocoder">Place search is not available on this phone.</string>
+    <string name="places_tip">Tap a place to open it in your maps app.</string>
+    <string name="offline_banner">You are offline. The maps app needs internet, but your places are still saved.</string>
 
-    <!-- Notifications (Ahmed) -->
+    <!-- Notifications -->
     <string name="channel_reminders_name">Payment reminders</string>
     <string name="channel_reminders_description">Reminders to settle up and backup results</string>
     <string name="reminder_title">Time to settle up</string>
     <string name="reminder_text">%1$s has payments waiting. Tap to see who owes what.</string>
     <string name="action_export_csv">Export CSV backup</string>
-    <string name="backup_started">Exporting…</string>
+    <string name="backup_progress_text">Exporting… %1$d of %2$d expenses written</string>
     <string name="backup_done_title">Backup saved</string>
     <string name="backup_done_text">CSV file saved to %1$s</string>
     <string name="backup_failed_title">Backup failed</string>

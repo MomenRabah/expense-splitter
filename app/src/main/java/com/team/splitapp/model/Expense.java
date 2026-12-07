@@ -1,6 +1,6 @@
 package com.team.splitapp.model;
 
-/** Something one member paid for the group. Amount is in halalas. Owner: Fadhlallah. */
+/** Something one member paid for the group. Amount is in halalas. */
 public class Expense {
 
     private long id; // _id

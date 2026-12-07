@@ -17,7 +17,7 @@ import androidx.core.content.ContextCompat;
 import com.team.splitapp.R;
 
 /**
- * Everything about showing notifications. Owner: Ahmed.
+ * Everything about showing notifications.
  *
  * Android 8+ needs a notification channel before any notification is shown.
  * Android 13+ also needs the user to allow the POST_NOTIFICATIONS permission.

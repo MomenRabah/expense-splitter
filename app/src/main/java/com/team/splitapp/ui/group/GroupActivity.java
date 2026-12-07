@@ -1,22 +1,28 @@
 package com.team.splitapp.ui.group;
 
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
+import android.graphics.Typeface;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ProgressBar;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
 import com.team.splitapp.R;
 import com.team.splitapp.data.SplitRepository;
-import com.team.splitapp.location.MapActivity;
+import com.team.splitapp.location.TripPlacesActivity;
 import com.team.splitapp.notify.BackupService;
 import com.team.splitapp.notify.NotificationHelper;
 import com.team.splitapp.model.Group;
@@ -46,6 +52,35 @@ public class GroupActivity extends AppCompatActivity implements View.OnClickList
     private String groupName = "";
     private int selectedTab = TAB_EXPENSES;
     private Button[] tabButtons;
+
+    private View backupBar;
+    private TextView textBackupProgress;
+    private ProgressBar progressBackup;
+
+    /**
+     * Dynamic receiver for the export progress sent by BackupService (Lecture 10-11).
+     * Registered in onStart and unregistered in onStop, so it only works while this screen
+     * is visible. onReceive runs on the UI thread, so it can change the views directly.
+     */
+    private BroadcastReceiver backupReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (intent.getLongExtra(Extras.GROUP_ID, Extras.NO_ID) != groupId) {
+                return; // progress of another group's export
+            }
+            if (intent.getBooleanExtra(BackupService.EXTRA_FINISHED, false)) {
+                backupBar.setVisibility(View.GONE);
+                boolean success = intent.getBooleanExtra(BackupService.EXTRA_SUCCESS, false);
+                Toast.makeText(GroupActivity.this,
+                        success ? R.string.backup_done_title : R.string.backup_failed_title,
+                        Toast.LENGTH_SHORT).show();
+            } else {
+                int done = intent.getIntExtra(BackupService.EXTRA_DONE, 0);
+                int total = intent.getIntExtra(BackupService.EXTRA_TOTAL, 0);
+                showBackupProgress(done, total);
+            }
+        }
+    };
 
     /** Explicit intent (Lecture 5) carrying the group id as an extra. */
     public static Intent newIntent(Context context, long groupId) {
@@ -81,11 +116,16 @@ public class GroupActivity extends AppCompatActivity implements View.OnClickList
             button.setOnClickListener(this);
         }
 
+        backupBar = findViewById(R.id.backup_bar);
+        textBackupProgress = findViewById(R.id.text_backup_progress);
+        progressBackup = findViewById(R.id.progress_backup);
+
         // When the add-expense form opens or closes, update the title and the menu.
         getSupportFragmentManager().addOnBackStackChangedListener(new FragmentManager.OnBackStackChangedListener() {
             @Override
             public void onBackStackChanged() {
                 updateTitle();
+                updateTabBarVisibility();
                 invalidateOptionsMenu();
             }
         });
@@ -99,7 +139,41 @@ public class GroupActivity extends AppCompatActivity implements View.OnClickList
             selectedTab = savedInstanceState.getInt(KEY_SELECTED_TAB, TAB_EXPENSES);
             updateTabButtons();
         }
+        updateTabBarVisibility();
         loadGroupName();
+    }
+
+    /** Listen for export progress only while the screen is visible. */
+    @Override
+    protected void onStart() {
+        super.onStart();
+        IntentFilter filter = new IntentFilter(BackupService.ACTION_PROGRESS);
+        // Only our own app sends this broadcast, so other apps may not send to the receiver.
+        ContextCompat.registerReceiver(this, backupReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        unregisterReceiver(backupReceiver);
+    }
+
+    /** Shows the export bar: "Exporting… 12 of 40 expenses written" and the bar at 12/40. */
+    private void showBackupProgress(int done, int total) {
+        backupBar.setVisibility(View.VISIBLE);
+        progressBackup.setMax(total);
+        // Slide smoothly from the old value to the new one (Android 7+, our minSdk).
+        // At 0 (a new export) jump straight back to empty instead of sliding down.
+        progressBackup.setProgress(done, done > 0);
+        textBackupProgress.setText(getString(R.string.backup_progress_text, done, total));
+    }
+
+    /**
+     * The form and history screens get the whole screen (important in landscape);
+     * Back returns to the tabs.
+     */
+    private void updateTabBarVisibility() {
+        findViewById(R.id.tab_bar).setVisibility(isOverlayOpen() ? View.GONE : View.VISIBLE);
     }
 
     private void loadGroupName() {
@@ -221,10 +295,15 @@ public class GroupActivity extends AppCompatActivity implements View.OnClickList
         updateTabButtons();
     }
 
-    /** The selected tab's button is disabled so it looks pressed and cannot be clicked again. */
+    /** The selected tab is bold in the primary colour; the others are grey. */
     private void updateTabButtons() {
+        int selectedColor = ContextCompat.getColor(this, R.color.tab_selected);
+        int otherColor = ContextCompat.getColor(this, R.color.tab_unselected);
         for (int i = 0; i < tabButtons.length; i++) {
-            tabButtons[i].setEnabled(i != selectedTab);
+            boolean selected = i == selectedTab;
+            tabButtons[i].setTextColor(selected ? selectedColor : otherColor);
+            tabButtons[i].setTypeface(null, selected ? Typeface.BOLD : Typeface.NORMAL);
+            tabButtons[i].setSelected(selected);
         }
         // "Add expense" is only shown on the Expenses tab (see onPrepareOptionsMenu).
         invalidateOptionsMenu();
@@ -267,13 +346,14 @@ public class GroupActivity extends AppCompatActivity implements View.OnClickList
             return true;
         } else if (id == R.id.action_trip_map) {
             // Explicit intent with the group id (Lecture 5).
-            startActivity(MapActivity.newIntent(this, groupId));
+            startActivity(TripPlacesActivity.newIntent(this, groupId));
             return true;
         } else if (id == R.id.action_export_csv) {
-            // Started service (Ahmed): works on its own thread, notifies when done.
+            // Started service: works on its own thread, sends progress to the bar above
+            // the tabs, and shows a notification with the file's location when done.
             NotificationHelper.requestPermission(this);
+            showBackupProgress(0, 0);
             startService(BackupService.newIntent(this, groupId));
-            Toast.makeText(this, R.string.backup_started, Toast.LENGTH_SHORT).show();
             return true;
         }
         return super.onOptionsItemSelected(item);

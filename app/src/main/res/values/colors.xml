@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- App palette. Owner: Mohammad. Use these names, never a #hex in a layout. -->
+<!-- App palette. Use these names, never a #hex in a layout. -->
 <resources>
     <color name="primary">#FF0F5E5B</color>
     <color name="primary_dark">#FF0B4A47</color>
-    <color name="accent">#FFE07A2E</color>
+    <!-- #A64B12 on the light background = 5.3:1 contrast (WCAG AA needs 4.5:1). -->
+    <color name="accent">#FFA64B12</color>
+
+    <!-- Bottom tabs -->
+    <color name="tab_selected">#FF0F5E5B</color>
+    <color name="tab_unselected">#FF5C6666</color>
 
     <color name="window_background">#FFF4F6F6</color>
     <color name="card_background">#FFFFFFFF</color>

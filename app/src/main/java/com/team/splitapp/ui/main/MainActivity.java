@@ -25,7 +25,7 @@ import com.team.splitapp.util.AppExecutors;
 import java.util.ArrayList;
 
 /**
- * Launcher screen: the list of groups. Owner: Mohammad.
+ * Launcher screen: the list of groups.
  * Tap a group to open it; long-press for Edit / Archive / Delete.
  */
 public class MainActivity extends AppCompatActivity
@@ -51,7 +51,7 @@ public class MainActivity extends AppCompatActivity
             showArchived = savedInstanceState.getBoolean(KEY_SHOW_ARCHIVED, false);
         }
 
-        // Notifications (Ahmed): the channel must exist before any reminder is shown,
+        // Notifications: the channel must exist before any reminder is shown,
         // and Android 13+ asks the user once for permission.
         NotificationHelper.createChannel(this);
         if (savedInstanceState == null) {

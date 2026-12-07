@@ -10,7 +10,7 @@ import androidx.fragment.app.DialogFragment;
 import java.util.Calendar;
 
 /**
- * Date picker shown from the add-expense form (Lecture 7: DialogFragment). Owner: Hassan.
+ * Date picker shown from the add-expense form (Lecture 7: DialogFragment).
  * The parent fragment (AddExpenseFragment) receives the picked date.
  */
 public class DatePickerFragment extends DialogFragment implements DatePickerDialog.OnDateSetListener {

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Add / edit expense form, landscape: details on the left, split on the right.
-     Same view ids as the portrait layout. Owner: Hassan. -->
+     Same view ids as the portrait layout. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -92,6 +92,8 @@
 
                 <TextView
                     android:id="@+id/text_location"
+                    android:minHeight="@dimen/touch_target"
+                    android:gravity="center_vertical"
                     style="@style/TextBody"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -112,12 +114,12 @@
                         android:text="@string/action_use_my_location" />
 
                     <Button
-                        android:id="@+id/button_pick_on_map"
+                        android:id="@+id/button_search_place"
                         style="?android:attr/buttonBarButtonStyle"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="@string/action_pick_on_map" />
+                        android:text="@string/action_search_place" />
                 </LinearLayout>
 
             </LinearLayout>

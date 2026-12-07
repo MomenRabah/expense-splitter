@@ -18,7 +18,7 @@ import com.team.splitapp.util.AppExecutors;
 import com.team.splitapp.util.Extras;
 
 /**
- * Dialog to create a new group or edit an existing one. Owner: Mohammad.
+ * Dialog to create a new group or edit an existing one.
  * The activity that shows it must implement {@link Listener}.
  */
 public class CreateGroupDialogFragment extends DialogFragment {

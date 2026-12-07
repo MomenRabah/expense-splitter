@@ -12,7 +12,7 @@ import com.team.splitapp.data.SplitContract.Groups;
 import com.team.splitapp.data.SplitContract.Members;
 
 /**
- * Exposes the app's data through a Content Provider (Lecture 9). Owner: Fadhlallah.
+ * Exposes the app's data through a Content Provider (Lecture 9).
  * Read-only. Used by the CSV backup service; not exported to other apps.
  *
  *   content://com.team.splitapp.provider/groups          all groups

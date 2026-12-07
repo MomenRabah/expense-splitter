@@ -1,40 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Maps and location (Salam) -->
-    <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Location. No internet permission: the maps app and the Geocoder do the
+         network work themselves. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
-    <!-- Notifications, Android 13+ (Ahmed) -->
+    <!-- Notifications, Android 13+ -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!-- Set reminders again after the phone restarts (Ahmed) -->
+    <!-- Set reminders again after the phone restarts -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
-    <!-- Import members from contacts (Mohammad) -->
+    <!-- Import members from contacts -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
 
     <!-- Android 11+ hides other apps unless we say which intents we use. Without this,
          resolveActivity() would return null even when an app exists. -->
     <queries>
-        <!-- Pick a contact (Mohammad) -->
+        <!-- Pick a contact -->
         <intent>
             <action android:name="android.intent.action.PICK" />
             <data android:mimeType="vnd.android.cursor.dir/contact" />
         </intent>
-        <!-- Share summary (Abdullah) -->
+        <!-- Share summary -->
         <intent>
             <action android:name="android.intent.action.SEND" />
             <data android:mimeType="text/plain" />
         </intent>
-        <!-- Open a place in a maps app (Salam) -->
+        <!-- Open a place in a maps app -->
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="geo" />
         </intent>
-        <!-- WhatsApp button (Abdullah) -->
+        <!-- Open the trip route link in the maps app or a browser -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+        <!-- WhatsApp button -->
         <package android:name="com.whatsapp" />
     </queries>
 
@@ -47,11 +51,6 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.SplitApp">
-
-        <!-- Google Maps API key, filled in from local.properties by app/build.gradle -->
-        <meta-data
-            android:name="com.google.android.geo.API_KEY"
-            android:value="${MAPS_API_KEY}" />
 
         <activity
             android:name=".ui.main.MainActivity"
@@ -69,23 +68,24 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".location.MapActivity"
+            android:name=".location.TripPlacesActivity"
             android:exported="false"
             android:label="@string/title_trip_map"
             android:parentActivityName=".ui.group.GroupActivity" />
 
         <activity
-            android:name=".location.PlacePickerActivity"
+            android:name=".location.PlaceSearchActivity"
             android:exported="false"
-            android:label="@string/title_pick_place" />
+            android:label="@string/title_pick_place"
+            android:windowSoftInputMode="adjustResize" />
 
-        <!-- Read-only data for the backup service (Fadhlallah). Not shared with other apps. -->
+        <!-- Read-only data for the backup service. Not shared with other apps. -->
         <provider
             android:name=".data.SplitProvider"
             android:authorities="com.team.splitapp.provider"
             android:exported="false" />
 
-        <!-- CSV export of a group (Ahmed). Started service; only our app starts it. -->
+        <!-- CSV export of a group. Started service; only our app starts it. -->
         <service
             android:name=".notify.BackupService"
             android:exported="false" />

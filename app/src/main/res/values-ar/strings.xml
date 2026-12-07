@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Arabic translation. Owner: Mohammad. Keep every name in sync with values/strings.xml. -->
+<!-- Arabic translation. Keep every name in sync with values/strings.xml. -->
 <resources>
     <string name="app_name">تقسيم المصاريف</string>
 
@@ -9,10 +9,10 @@
     <string name="tab_settle">التسوية</string>
     <string name="tab_members">الأعضاء</string>
     <string name="title_history">سجل الدفعات</string>
-    <string name="title_trip_map">خريطة الرحلة</string>
+    <string name="title_trip_map">أماكن الرحلة</string>
     <string name="title_add_expense">إضافة مصروف</string>
     <string name="title_edit_expense">تعديل المصروف</string>
-    <string name="title_pick_place">اختر مكانًا</string>
+    <string name="title_pick_place">ابحث عن مكان</string>
 
     <!-- Menu and button actions -->
     <string name="action_add_expense">إضافة مصروف</string>
@@ -28,10 +28,7 @@
     <string name="action_set_reminder">ذكّرني</string>
     <string name="action_history">السجل</string>
     <string name="action_use_my_location">استخدم موقعي</string>
-    <string name="action_pick_on_map">اختر من الخريطة</string>
-    <string name="action_open_in_maps">افتح في الخرائط</string>
-    <string name="action_trip_map">خريطة الرحلة</string>
-    <string name="action_use_this_place">استخدم هذا المكان</string>
+    <string name="action_trip_map">أماكن الرحلة</string>
     <string name="action_load_demo">تحميل بيانات تجريبية</string>
 
     <!-- Groups -->
@@ -122,16 +119,24 @@
     <string name="notifications_off">اسمح بإشعارات التطبيق لتصلك التذكيرات.</string>
     <string name="msg_reminder_set">تم ضبط التذكير في %1$s</string>
 
-    <!-- Map -->
+    <!-- Location and places -->
     <string name="location_finding">جارٍ تحديد موقعك…</string>
-    <string name="location_finding_name">جارٍ البحث عن اسم المكان…</string>
-    <string name="picker_hint">اضغط على الخريطة لاختيار مكان</string>
     <string name="location_permission_denied">إذن الموقع مغلق. يمكنك حفظ المصروف بدون موقع.</string>
     <string name="location_disabled">خدمة الموقع مغلقة في إعدادات الجوال.</string>
     <string name="location_not_found">تعذّر تحديد موقعك. حاول مرة أخرى لاحقًا.</string>
     <string name="map_no_locations">لا يوجد مصروف في هذه المجموعة له موقع بعد.</string>
     <string name="error_no_maps_app">لا يوجد تطبيق خرائط على هذا الجوال.</string>
-    <string name="offline_banner">أنت غير متصل. قد لا تظهر الخريطة، لكن المواقع ما زالت محفوظة.</string>
+    <string name="action_search_place">ابحث عن مكان</string>
+    <string name="action_search">بحث</string>
+    <string name="action_show_all_on_map">اعرض الكل على الخريطة</string>
+    <string name="hint_place_search">اسم المكان، مثل بوليفارد الرياض</string>
+    <string name="search_tip">اضغط على مكان لاستخدامه. اضغط مطولًا لرؤيته في تطبيق الخرائط.</string>
+    <string name="search_searching">جارٍ البحث…</string>
+    <string name="search_no_results">لم يتم العثور على أماكن. جرّب اسمًا آخر.</string>
+    <string name="search_failed">البحث عن الأماكن يحتاج إلى الإنترنت. تحقق من اتصالك.</string>
+    <string name="error_no_geocoder">البحث عن الأماكن غير متاح على هذا الجوال.</string>
+    <string name="places_tip">اضغط على مكان لفتحه في تطبيق الخرائط.</string>
+    <string name="offline_banner">أنت غير متصل. تطبيق الخرائط يحتاج إلى الإنترنت، لكن أماكنك ما زالت محفوظة.</string>
 
     <!-- Notifications -->
     <string name="channel_reminders_name">تذكيرات الدفع</string>
@@ -139,7 +144,7 @@
     <string name="reminder_title">حان وقت التسوية</string>
     <string name="reminder_text">في %1$s دفعات بانتظار السداد. اضغط لترى من يدين لمن.</string>
     <string name="action_export_csv">تصدير نسخة احتياطية CSV</string>
-    <string name="backup_started">جارٍ التصدير…</string>
+    <string name="backup_progress_text">جارٍ التصدير… تمت كتابة %1$d من %2$d</string>
     <string name="backup_done_title">تم حفظ النسخة الاحتياطية</string>
     <string name="backup_done_text">تم حفظ ملف CSV في %1$s</string>
     <string name="backup_failed_title">فشل النسخ الاحتياطي</string>

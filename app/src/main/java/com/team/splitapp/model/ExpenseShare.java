@@ -1,6 +1,6 @@
 package com.team.splitapp.model;
 
-/** How much of one expense one member owes. Share is in halalas. Owner: Fadhlallah. */
+/** How much of one expense one member owes. Share is in halalas. */
 public class ExpenseShare {
 
     private long expenseId;

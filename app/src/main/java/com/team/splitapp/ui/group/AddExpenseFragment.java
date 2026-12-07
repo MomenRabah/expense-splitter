@@ -23,7 +23,8 @@ import com.team.splitapp.R;
 import com.team.splitapp.data.SplitContract;
 import com.team.splitapp.data.SplitRepository;
 import com.team.splitapp.location.LocationHelper;
-import com.team.splitapp.location.PlacePickerActivity;
+import com.team.splitapp.location.MapIntents;
+import com.team.splitapp.location.PlaceSearchActivity;
 import com.team.splitapp.logic.BalanceCalculator;
 import com.team.splitapp.logic.Money;
 import com.team.splitapp.model.Expense;
@@ -39,7 +40,7 @@ import java.util.Date;
 import java.util.HashMap;
 
 /**
- * Add-expense form. Owner: Hassan (location buttons: Salam).
+ * Add-expense form.
  * Shown inside GroupActivity with a FragmentTransaction that is added to the back stack,
  * so the Back button returns to the tabs.
  */
@@ -131,13 +132,23 @@ public class AddExpenseFragment extends Fragment {
             }
         });
 
-        view.findViewById(R.id.button_pick_on_map).setOnClickListener(new View.OnClickListener() {
+        view.findViewById(R.id.button_search_place).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 // Sub-activity for a result (Lecture 5); the answer arrives in onActivityResult.
                 startActivityForResult(
-                        PlacePickerActivity.newIntent(requireContext(), hasLocation, lat, lng),
+                        PlaceSearchActivity.newIntent(requireContext(), hasLocation ? placeName : null),
                         REQUEST_PICK_PLACE);
+            }
+        });
+
+        // Tap the place name to see it in the phone's maps app (geo: intent).
+        textLocation.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (hasLocation) {
+                    MapIntents.openPlace(requireActivity(), lat, lng, placeName);
+                }
             }
         });
 
@@ -345,7 +356,7 @@ public class AddExpenseFragment extends Fragment {
         buttonDate.setText(DateFormat.getDateInstance(DateFormat.MEDIUM).format(new Date(selectedDate)));
     }
 
-    // ---------------------------------------------------------------- location (Salam)
+    // ---------------------------------------------------------------- location
 
     private void onUseMyLocationClicked() {
         if (LocationHelper.hasPermission(requireContext())) {
@@ -376,15 +387,15 @@ public class AddExpenseFragment extends Fragment {
         }
     }
 
-    /** The place picker map finished. */
+    /** The place search screen finished. */
     @Override
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQUEST_PICK_PLACE && resultCode == Activity.RESULT_OK && data != null) {
             hasLocation = true;
-            lat = data.getDoubleExtra(PlacePickerActivity.EXTRA_LAT, 0);
-            lng = data.getDoubleExtra(PlacePickerActivity.EXTRA_LNG, 0);
-            placeName = data.getStringExtra(PlacePickerActivity.EXTRA_PLACE_NAME);
+            lat = data.getDoubleExtra(PlaceSearchActivity.EXTRA_LAT, 0);
+            lng = data.getDoubleExtra(PlaceSearchActivity.EXTRA_LNG, 0);
+            placeName = data.getStringExtra(PlaceSearchActivity.EXTRA_PLACE_NAME);
             textLocation.setText(placeName);
         }
     }

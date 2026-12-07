@@ -17,7 +17,7 @@ import com.team.splitapp.util.AppExecutors;
 import com.team.splitapp.util.Extras;
 
 /**
- * Dialog to add a member or rename one. Owner: Mohammad.
+ * Dialog to add a member or rename one.
  * Shown by MembersFragment with getChildFragmentManager(); the result goes back to it.
  * Validation: name required, and unique inside the group (ignoring case).
  */

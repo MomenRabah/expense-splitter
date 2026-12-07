@@ -12,7 +12,7 @@ import com.team.splitapp.model.Member;
 
 import java.util.ArrayList;
 
-/** Shows each member as a card (item_member.xml). Owner: Mohammad. */
+/** Shows each member as a card (item_member.xml). */
 public class MemberAdapter extends ArrayAdapter<Member> {
 
     public MemberAdapter(Context context, ArrayList<Member> members) {

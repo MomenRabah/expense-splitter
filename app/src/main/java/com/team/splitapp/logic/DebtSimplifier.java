@@ -11,9 +11,9 @@ import java.util.HashMap;
  * the smaller of the two amounts. Each step clears at least one member, so there are
  * at most n - 1 payments for n members.
  *
- * Example: Ahmed +200, Salam -55, Hassan -145
- *   step 1: Hassan pays Ahmed 145  (Ahmed +55, Hassan 0)
- *   step 2: Salam pays Ahmed 55    (everyone 0)
+ * Example: A +200, B -55, C -145
+ *   step 1: C pays A 145  (A +55, C 0)
+ *   step 2: B pays A 55   (everyone 0)
  */
 public class DebtSimplifier {
 

@@ -13,7 +13,7 @@ import com.team.splitapp.model.Settlement;
 import java.util.ArrayList;
 
 /**
- * The one place screens get data from. Owner: Fadhlallah.
+ * The one place screens get data from.
  *
  * Every method talks to the database, so call it from a background thread:
  *

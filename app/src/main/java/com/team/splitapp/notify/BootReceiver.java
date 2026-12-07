@@ -13,7 +13,7 @@ import java.util.Map;
 /**
  * Alarms are deleted when the phone restarts. This receiver gets BOOT_COMPLETED
  * (one of the system broadcasts a manifest receiver may still get, Lecture 10-11)
- * and sets every saved reminder again. Owner: Ahmed.
+ * and sets every saved reminder again.
  */
 public class BootReceiver extends BroadcastReceiver {
 

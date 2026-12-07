@@ -1,7 +1,7 @@
 package com.team.splitapp.data;
 
 /**
- * Table and column names for the SplitApp database. Owner: Fadhlallah.
+ * Table and column names for the SplitApp database.
  * Always use these constants in SQL; never type a table or column name as a raw string.
  *
  * Every amount column is an INTEGER number of halalas (12.50 SAR = 1250).

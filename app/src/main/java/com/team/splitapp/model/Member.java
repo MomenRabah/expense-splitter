@@ -1,6 +1,6 @@
 package com.team.splitapp.model;
 
-/** A person in a group. Owner: Fadhlallah. */
+/** A person in a group. */
 public class Member {
 
     private long id; // _id

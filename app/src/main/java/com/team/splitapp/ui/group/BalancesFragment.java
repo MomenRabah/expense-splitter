@@ -18,7 +18,7 @@ import com.team.splitapp.util.AppExecutors;
 import java.util.ArrayList;
 
 /**
- * Balances tab of {@link GroupActivity}. Owner: Abdullah.
+ * Balances tab of {@link GroupActivity}.
  * Shows each member's balance from BalanceCalculator.
  */
 public class BalancesFragment extends Fragment {

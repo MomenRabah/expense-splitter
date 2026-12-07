@@ -13,7 +13,7 @@ import com.team.splitapp.model.ExpenseShare;
 import java.util.ArrayList;
 
 /**
- * Reads and writes expenses and their shares. Owner: Fadhlallah.
+ * Reads and writes expenses and their shares.
  * An expense and its shares are always saved together in ONE transaction, so the database
  * never holds an expense whose shares are missing.
  * Call every method from a background thread (AppExecutors.runInBackground).

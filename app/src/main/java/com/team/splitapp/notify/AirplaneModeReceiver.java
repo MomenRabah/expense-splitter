@@ -10,7 +10,7 @@ import androidx.core.content.ContextCompat;
 
 /**
  * Dynamic receiver for airplane mode (Lecture 10-11: since Android 8 most system broadcasts
- * must be registered in code, not in the manifest). Owner: Ahmed; used by Salam's map.
+ * must be registered in code, not in the manifest). Used by the trip places screen.
  *
  * The screen registers it in onStart() and unregisters it in onStop(), so it only listens
  * while the screen is visible:

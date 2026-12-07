@@ -14,7 +14,7 @@ import com.team.splitapp.logic.Money;
 
 import java.util.ArrayList;
 
-/** Shows each member's balance: green when owed money, red when owing. Owner: Abdullah. */
+/** Shows each member's balance: green when owed money, red when owing. */
 public class BalanceAdapter extends ArrayAdapter<MemberBalance> {
 
     private String currency;

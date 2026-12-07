@@ -1,6 +1,6 @@
 package com.team.splitapp.model;
 
-/** A group of people sharing expenses (a trip, a flat, ...). Owner: Fadhlallah. */
+/** A group of people sharing expenses (a trip, a flat, ...). */
 public class Group {
 
     private long id; // _id

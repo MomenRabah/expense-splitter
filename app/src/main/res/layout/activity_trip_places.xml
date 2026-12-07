@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Trip places: every located expense; each opens in the phone's maps app. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    tools:context=".location.TripPlacesActivity">
+
+    <!-- Shown by the airplane-mode receiver when there is no connection. -->
+    <TextView
+        android:id="@+id/text_offline_banner"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/banner_background"
+        android:padding="@dimen/banner_padding"
+        android:text="@string/offline_banner"
+        android:textColor="@color/banner_text"
+        android:textSize="@dimen/text_small"
+        android:visibility="gone" />
+
+    <TextView
+        style="@style/TextSecondary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="@dimen/space_large"
+        android:paddingTop="@dimen/space_medium"
+        android:paddingEnd="@dimen/space_large"
+        android:text="@string/places_tip" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <ListView
+            android:id="@+id/list"
+            style="@style/CardList"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <TextView
+            android:id="@+id/text_empty"
+            style="@style/TextEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:text="@string/map_no_locations" />
+    </FrameLayout>
+
+    <Button
+        android:id="@+id/button_show_all"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="@dimen/space_medium"
+        android:text="@string/action_show_all_on_map" />
+
+</LinearLayout>

@@ -18,13 +18,14 @@ import com.team.splitapp.R;
 import com.team.splitapp.util.AppExecutors;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
 /**
- * Finds where the phone is and turns it into a place name. Owner: Salam.
+ * Finds where the phone is and turns it into a place name, and searches places by name.
  *
- * Uses Android's built-in LocationManager and Geocoder (Lecture 13).
+ * Uses Android's built-in LocationManager and Geocoder (Lecture 13). Neither needs an API key.
  * The caller must ask for the location permission first (see hasPermission()).
  *
  *   LocationHelper.getCurrentLocation(context, new LocationHelper.Callback() {
@@ -44,6 +45,8 @@ public class LocationHelper {
     private static final long TIMEOUT_MS = 15000;
     /** A last-known location younger than this is good enough. */
     private static final long MAX_AGE_MS = 2 * 60 * 1000;
+    /** How many places a search returns at most. */
+    private static final int MAX_SEARCH_RESULTS = 5;
 
     /** Results always arrive on the UI thread. */
     public interface Callback {
@@ -100,12 +103,66 @@ public class LocationHelper {
         }
     }
 
-    /** Finds a place name for a point the user tapped on the map. Result on the UI thread. */
-    public static void findPlaceName(Context context, double lat, double lng, Callback callback) {
-        Location location = new Location("map");
-        location.setLatitude(lat);
-        location.setLongitude(lng);
-        findPlaceName(context.getApplicationContext(), location, callback);
+    /** Results of a place search, always on the UI thread. */
+    public interface SearchCallback {
+        void onPlacesFound(ArrayList<Address> places);
+
+        void onSearchError(int messageRes);
+    }
+
+    /**
+     * Forward geocoding (Lecture 13): turns a typed name such as "Riyadh Boulevard" into
+     * places with coordinates. Runs on a background thread because Geocoder uses the network.
+     */
+    public static void searchPlaces(Context context, final String query, final SearchCallback callback) {
+        final Context appContext = context.getApplicationContext();
+        if (!Geocoder.isPresent()) {
+            callback.onSearchError(R.string.error_no_geocoder);
+            return;
+        }
+        AppExecutors.runInBackground(new Runnable() {
+            @Override
+            public void run() {
+                final ArrayList<Address> found = new ArrayList<>();
+                int error = 0;
+                try {
+                    Geocoder geocoder = new Geocoder(appContext, Locale.getDefault());
+                    List<Address> addresses = geocoder.getFromLocationName(query, MAX_SEARCH_RESULTS);
+                    if (addresses != null) {
+                        for (int i = 0; i < addresses.size(); i++) {
+                            // Only keep results that have coordinates.
+                            if (addresses.get(i).hasLatitude() && addresses.get(i).hasLongitude()) {
+                                found.add(addresses.get(i));
+                            }
+                        }
+                    }
+                } catch (IOException e) {
+                    error = R.string.search_failed; // no internet
+                } catch (IllegalArgumentException e) {
+                    error = R.string.search_no_results;
+                }
+                final int errorRes = error;
+                AppExecutors.runOnMainThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (errorRes != 0) {
+                            callback.onSearchError(errorRes);
+                        } else {
+                            callback.onPlacesFound(found);
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+    /** The short name shown for a search result, e.g. "Al Olaya, Riyadh". */
+    public static String nameOf(Address address) {
+        String name = shortName(address);
+        if (name == null) {
+            name = String.format(Locale.US, "%.5f, %.5f", address.getLatitude(), address.getLongitude());
+        }
+        return name;
     }
 
     /** Reverse geocoding (Lecture 13) on a background thread, because Geocoder can be slow. */

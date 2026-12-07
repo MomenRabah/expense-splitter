@@ -11,7 +11,7 @@ import androidx.fragment.app.DialogFragment;
 import java.util.Calendar;
 
 /**
- * Picks the reminder time on the Settle tab (Lecture 7: TimePickerDialog). Owner: Ahmed.
+ * Picks the reminder time on the Settle tab (Lecture 7: TimePickerDialog).
  * The parent fragment (SettleFragment) receives the picked time.
  */
 public class TimePickerFragment extends DialogFragment implements TimePickerDialog.OnTimeSetListener {

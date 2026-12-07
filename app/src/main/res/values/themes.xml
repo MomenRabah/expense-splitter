@@ -1,5 +1,5 @@
 <resources>
-    <!-- App theme with the default action bar. Owner: Mohammad. -->
+    <!-- App theme with the default action bar. -->
     <style name="Theme.SplitApp" parent="Theme.AppCompat.DayNight.DarkActionBar">
         <item name="colorPrimary">@color/primary</item>
         <item name="colorPrimaryDark">@color/primary_dark</item>

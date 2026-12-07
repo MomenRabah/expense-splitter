@@ -15,7 +15,7 @@ import com.team.splitapp.logic.Transfer;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-/** Shows each suggested payment with a Mark paid button. Owner: Abdullah. */
+/** Shows each suggested payment with a Mark paid button. */
 public class TransferAdapter extends ArrayAdapter<Transfer> {
 
     /** Called when the user taps Mark paid on a row. */

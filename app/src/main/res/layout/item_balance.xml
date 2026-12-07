@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One member's balance. Owner: Abdullah. Amount is green when owed, red when owing. -->
+<!-- One member's balance. Amount is green when owed, red when owing. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     style="@style/Card"

@@ -11,7 +11,7 @@ import com.team.splitapp.data.SplitContract.Members;
 import com.team.splitapp.data.SplitContract.Settlements;
 
 /**
- * Creates and upgrades the SQLite database (Lecture 8). Owner: Fadhlallah.
+ * Creates and upgrades the SQLite database (Lecture 8).
  *
  * Five tables. Deleting a group deletes its members, expenses and settlements
  * (ON DELETE CASCADE); deleting an expense deletes its shares.

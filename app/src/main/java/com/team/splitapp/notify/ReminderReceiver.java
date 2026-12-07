@@ -13,7 +13,7 @@ import com.team.splitapp.util.AppExecutors;
 import com.team.splitapp.util.Extras;
 
 /**
- * Receives the reminder alarm and shows a notification that opens the group. Owner: Ahmed.
+ * Receives the reminder alarm and shows a notification that opens the group.
  * Registered statically in AndroidManifest.xml (Lecture 10-11).
  */
 public class ReminderReceiver extends BroadcastReceiver {

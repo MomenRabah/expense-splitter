@@ -11,11 +11,11 @@ import java.util.HashMap;
 
 /**
  * Fills the database with the hand-check example from the report, for demos and testing.
- * Owner: Fadhlallah. Only reachable from the debug menu.
+ * Only reachable from the debug menu.
  *
- *   Ahmed pays 300 SAR dinner for Ahmed, Salam and Hassan.
- *   Salam pays 90 SAR coffee for Salam and Hassan.
- *   Expected: Hassan pays Ahmed 145, Salam pays Ahmed 55.
+ *   Member A pays 300 SAR dinner for A, B and C.
+ *   Member B pays 90 SAR coffee for B and C.
+ *   Expected: C pays A 145, B pays A 55.
  *
  * Call from a background thread.
  */

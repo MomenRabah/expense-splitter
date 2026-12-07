@@ -32,7 +32,7 @@ import java.util.Date;
 import java.util.HashMap;
 
 /**
- * Settle tab of {@link GroupActivity}. Owner: Abdullah.
+ * Settle tab of {@link GroupActivity}.
  * Shows the fewest payments that settle everyone (DebtSimplifier).
  */
 public class SettleFragment extends Fragment
@@ -161,7 +161,7 @@ public class SettleFragment extends Fragment
         });
     }
 
-    // ---------------------------------------------------------------- share (Abdullah)
+    // ---------------------------------------------------------------- share
 
     /** Builds the text on a worker thread (it reads the database), then shares it. */
     private void buildSummaryThenShare(final boolean whatsApp) {
@@ -246,7 +246,7 @@ public class SettleFragment extends Fragment
         }
     }
 
-    // ---------------------------------------------------------------- reminder (Ahmed)
+    // ---------------------------------------------------------------- reminder
 
     private void onReminderClicked() {
         if (transfers.size() == 0) {

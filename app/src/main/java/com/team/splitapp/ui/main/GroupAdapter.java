@@ -12,7 +12,7 @@ import com.team.splitapp.model.Group;
 
 import java.util.ArrayList;
 
-/** Shows each group as a card (item_group.xml). Owner: Mohammad. */
+/** Shows each group as a card (item_group.xml). */
 public class GroupAdapter extends ArrayAdapter<Group> {
 
     public GroupAdapter(Context context, ArrayList<Group> groups) {

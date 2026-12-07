@@ -15,7 +15,7 @@ import java.text.DateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 
-/** Shows each paid settlement (item_history.xml). Owner: Abdullah. */
+/** Shows each paid settlement (item_history.xml). */
 public class HistoryAdapter extends ArrayAdapter<Settlement> {
 
     private String currency;

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Shared sizes. Owner: Mohammad. Never hard-code dp/sp in a layout. -->
+<!-- Shared sizes. Never hard-code dp/sp in a layout. -->
 <resources>
     <dimen name="space_small">4dp</dimen>
     <dimen name="space_medium">8dp</dimen>
