@@ -109,7 +109,7 @@ app/src/main/java/com/team/splitapp/
 
 ## Database
 
-File `splitapp.db`, schema version 2. Every table has an `_id INTEGER PRIMARY KEY AUTOINCREMENT`.
+File `splitapp.db`, schema version 2. Every table has an `_id INTEGER PRIMARY KEY AUTOINCREMENT`, except `expense_shares`, whose key is `(expense_id, member_id)`.
 
 ```
 groups ─┬─< members

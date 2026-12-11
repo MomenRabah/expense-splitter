@@ -1,0 +1,46 @@
+\contentsline {section}{Abstract}{v}{section*.4}%
+\contentsline {section}{\numberline {1}Introduction}{1}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Problem statement}{1}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}The proposed application}{1}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}Similar applications}{1}{subsection.1.3}%
+\contentsline {subsection}{\numberline {1.4}Organisation of the report}{2}{subsection.1.4}%
+\contentsline {section}{\numberline {2}Project Goals and Objectives/Deliverables}{3}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Goals}{3}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Objectives}{3}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Deliverables}{3}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}Team organisation}{4}{subsection.2.4}%
+\contentsline {section}{\numberline {3}Estimate Application Requirements for Mobile Devices}{5}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Software Requirements Specification (SRS)}{5}{subsection.3.1}%
+\contentsline {subsubsection}{\numberline {3.1.1}Users}{5}{subsubsection.3.1.1}%
+\contentsline {subsubsection}{\numberline {3.1.2}Functional requirements}{5}{subsubsection.3.1.2}%
+\contentsline {subsubsection}{\numberline {3.1.3}Non-functional requirements}{6}{subsubsection.3.1.3}%
+\contentsline {subsubsection}{\numberline {3.1.4}Device requirements}{7}{subsubsection.3.1.4}%
+\contentsline {subsection}{\numberline {3.2}Application architecture}{7}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Classes}{8}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}Balance and settle logic}{9}{subsection.3.4}%
+\contentsline {subsection}{\numberline {3.5}SQLite tables}{10}{subsection.3.5}%
+\contentsline {section}{\numberline {4}User Interfaces}{13}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Navigation}{13}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Groups list}{13}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Expenses tab and expense form}{14}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}Balances and Settle tabs}{15}{subsection.4.4}%
+\contentsline {subsection}{\numberline {4.5}Members tab and payment history}{16}{subsection.4.5}%
+\contentsline {subsection}{\numberline {4.6}Place search and trip places}{17}{subsection.4.6}%
+\contentsline {subsection}{\numberline {4.7}CSV backup, Arabic and dark mode}{18}{subsection.4.7}%
+\contentsline {section}{\numberline {5}Platform and Languages Used, Limitations of the Application, and Similar Applications}{19}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Platform and languages}{19}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Limitations of the application}{20}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Similar applications}{20}{subsection.5.3}%
+\contentsline {section}{\numberline {6}Details of Intents, Services and SQLite Used in the Application}{22}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Summary of Android components}{22}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Activities and life cycle}{22}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Intents}{23}{subsection.6.3}%
+\contentsline {subsection}{\numberline {6.4}Services}{24}{subsection.6.4}%
+\contentsline {subsection}{\numberline {6.5}Broadcast receivers and notifications}{25}{subsection.6.5}%
+\contentsline {subsection}{\numberline {6.6}Content providers}{25}{subsection.6.6}%
+\contentsline {subsection}{\numberline {6.7}SQLite}{26}{subsection.6.7}%
+\contentsline {subsection}{\numberline {6.8}Threads}{27}{subsection.6.8}%
+\contentsline {subsection}{\numberline {6.9}Testing}{27}{subsection.6.9}%
+\contentsline {section}{Attachments}{29}{section*.23}%
+\contentsline {subsection}{A. Source code}{29}{section*.24}%
+\contentsline {subsection}{B. User manual}{29}{section*.25}%

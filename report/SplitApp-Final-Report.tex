@@ -1,0 +1,1131 @@
+% =====================================================================
+%  CS 526 Mobile Application Programming -- Final Project Report
+%  SplitApp: a group expense splitting Android application
+%
+%  Compile with pdfLaTeX (e.g. on Overleaf). Put the app screenshots in
+%  the figures/ folder next to this file using the file names below;
+%  until a file exists, a labelled placeholder box is drawn instead.
+% =====================================================================
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{ragged2e}
+% Table text is left-aligned (not justified), so words keep normal spacing.
+\newcolumntype{P}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\renewcommand{\tabularxcolumn}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{setspace}
+\usepackage[hidelinks]{hyperref}
+\usepackage{needspace}
+% Chapters start on a new page; a subsection heading moves to the next page
+% when less than this much room is left, so no heading sits alone at the bottom.
+\let\oldsection\section
+\renewcommand{\section}{\clearpage\oldsection}  % every chapter starts on a new page
+\let\oldsubsection\subsection
+\renewcommand{\subsection}{\needspace{8\baselineskip}\oldsubsection}
+\let\oldsubsubsection\subsubsection
+\renewcommand{\subsubsection}{\needspace{7\baselineskip}\oldsubsubsection}
+
+\onehalfspacing
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.25}
+
+% ---- Code listings -----------------------------------------------------
+\definecolor{codebg}{RGB}{246,246,246}
+\definecolor{codekw}{RGB}{15,94,91}
+\definecolor{codecm}{RGB}{120,120,120}
+\lstset{
+  language=Java,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{codekw}\bfseries,
+  commentstyle=\color{codecm}\itshape,
+  backgroundcolor=\color{codebg},
+  frame=single, rulecolor=\color{codebg},
+  breaklines=true, columns=fullflexible,
+  showstringspaces=false, tabsize=4,
+  xleftmargin=4pt, xrightmargin=4pt
+}
+
+% ---- Screenshot helper -------------------------------------------------
+% \shot{file name in figures/}{height}
+% Draws the image if it exists, otherwise a placeholder box with its name.
+\newcommand{\shot}[2]{%
+  \IfFileExists{figures/#1}%
+    {\includegraphics[height=#2,keepaspectratio]{figures/#1}}%
+    {\fbox{\parbox[c][#2][c]{0.27\textwidth}{\centering\small
+      Screenshot\\[2pt]\texttt{figures/#1}}}}%
+}
+\newlength{\shoth}
+\setlength{\shoth}{0.40\textheight}
+
+% Short names used in the text
+\newcommand{\app}{SplitApp}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\begin{document}
+
+% =====================================================================
+%  Title page (as in the course template)
+% =====================================================================
+\begin{titlepage}
+  \centering
+  \vspace*{0.3cm}
+  {\LARGE\bfseries Mobile Application Programming\par}
+  \vspace{0.4cm}
+  {\large CS 526 \quad First Semester 2026/2027\par}
+  \vspace{1.2cm}
+  {\Huge\bfseries \app\par}
+  \vspace{0.4cm}
+  {\Large A Group Expense Splitting Android Application\par}
+  \vspace{1.2cm}
+  {\large Report Submitted to: \textbf{Dr. Feras Altarouti}, CCSIT -- IAU\par}
+  \vspace{1cm}
+  {\large\bfseries Submitted by: Team\_MoamenHichamRabah\par}
+  \vspace{0.4cm}
+  \begin{tabular}{lP{7.4cm}P{2.2cm}}
+    \toprule
+    \textbf{\#} & \textbf{Name} & \textbf{Group} \\
+    \midrule
+    1 & Moamen Hicham Rabah (Leader)  & 9MS2 \\
+    2 & Fadhlallah Almohammed         & 9MS2 \\
+    3 & Mohammad Abdulkarim Alsadiq   & 9MS2 \\
+    4 & Hassan Ali Alkhamis           & 9MS2 \\
+    5 & Abdullah Ibrahim Almushar     & 9MS2 \\
+    6 & Salam Alowa                   & 9MS2 \\
+    7 & Ahmed Al-Nasser               & 9MS2 \\
+    \bottomrule
+  \end{tabular}
+  \vfill
+  {\large College of Computer Science and Information Technology\\
+          Imam Abdulrahman Bin Faisal University\par}
+  \vspace{0.3cm}
+  {\large December 2026\par}
+\end{titlepage}
+
+% =====================================================================
+%  Front matter
+% =====================================================================
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\listoffigures
+\listoftables
+\clearpage
+
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+
+Sharing costs is part of everyday life: friends on a trip, students sharing a flat,
+or colleagues ordering lunch together. Keeping track of who paid for what, and who
+still owes whom, quickly becomes confusing when there are many people and many small
+expenses. This report presents \app, an Android application that records a group's
+expenses, computes every member's balance automatically and suggests the smallest
+practical set of payments that settles the whole group.
+
+\app\ is written in Java for Android 7.0 (API 24) and later and stores all data
+locally in an SQLite database. Users create groups, add members manually or from
+the phone's contacts, and record expenses that are split equally or with custom
+amounts. Each expense can be tagged with the current location or with a place found
+by name. The application computes balances, proposes settlement payments with a
+greedy debt-simplification algorithm, records payments, shares a summary by any
+messaging app or WhatsApp, reminds the group with a scheduled notification, and
+exports a group to a CSV file from a background service with a progress bar.
+
+The application uses only the techniques covered in the course: Activities and their
+life cycle, explicit and implicit Intents, Fragments, menus, ListView with adapters,
+SQLite, Content Providers, Broadcast Receivers, a started Service, notifications,
+threads with a Handler, and location. It supports English and Arabic (right to left),
+light and dark themes, portrait and landscape. The project was developed by a team of
+seven students.
+
+\clearpage
+\pagenumbering{arabic}
+
+% =====================================================================
+\section{Introduction}
+% =====================================================================
+
+\subsection{Problem statement}
+
+When a group of people share expenses, one person usually pays for one item and
+another person pays for the next. At the end of a trip or a month, the group must
+answer three questions: how much did each person spend on others, how much did each
+person consume, and which payments will clear all the debts? Doing this on paper or
+in a chat is slow and error-prone, especially when not every person takes part in
+every expense (for example, only two of five friends had coffee).
+
+\subsection{The proposed application}
+
+\app\ solves this problem on a single Android phone. One organiser creates a
+\emph{group} (a trip, a shared home or any other activity), adds its \emph{members}
+and records each \emph{expense}: what it was, how much it cost, who paid and who
+shared it. From these records the application:
+
+\begin{itemize}[nosep]
+  \item computes each member's \emph{balance}: positive if the group owes the member
+        money, negative if the member owes the group;
+  \item suggests the fewest practical \emph{payments} that bring every balance to zero;
+  \item records payments when they are made, keeps a payment history, and updates the
+        balances;
+  \item shares a text summary, reminds the group at a chosen time, and exports the
+        group to a CSV file that opens in Excel or Google Sheets;
+  \item optionally tags expenses with a place, and opens those places in the phone's
+        maps application.
+\end{itemize}
+
+All money is stored as whole \emph{halalas} (1~SAR = 100 halalas) in 64-bit integers,
+so the calculations never suffer from floating-point rounding errors.
+
+\subsection{Similar applications}
+
+Several applications already address shared expenses. The three best known are
+\textbf{Splitwise}~\cite{splitwise}, \textbf{Tricount}~\cite{tricount} and
+\textbf{Settle Up}~\cite{settleup}. They all record group expenses and compute who
+owes whom, but they depend on cloud servers to share groups, and some of their features
+are part of paid plans. \app\ takes the same
+core idea and builds it as a light, offline-first application that needs no account,
+supports Arabic fully and keeps all data on the phone. Section~\ref{sec:similar}
+compares these applications in detail.
+
+\subsection{Organisation of the report}
+
+Section~\ref{sec:goals} lists the goals, objectives and deliverables.
+Section~\ref{sec:requirements} estimates the requirements: the SRS, the classes and
+the SQLite tables. Section~\ref{sec:ui} presents the user interfaces.
+Section~\ref{sec:platform} describes the platform and languages, the limitations and
+the similar applications. Section~\ref{sec:details} details the activities, intents,
+services, receivers, content providers and the SQLite database.
+
+% =====================================================================
+\section{Project Goals and Objectives/Deliverables}
+\label{sec:goals}
+% =====================================================================
+
+\subsection{Goals}
+
+\begin{enumerate}[nosep]
+  \item Make sharing expenses in a group simple, fast and correct.
+  \item Show clearly who owes whom at any moment.
+  \item Reduce the number of money transfers needed to settle a group.
+  \item Work fully offline, with no account and no server.
+  \item Be usable by Arabic and English speakers.
+\end{enumerate}
+
+\subsection{Objectives}
+
+\begin{enumerate}[nosep]
+  \item Build an Android application in Java using only the techniques taught in
+        CS~526 (no third-party architecture or UI libraries).
+  \item Store groups, members, expenses, shares and payments in an SQLite database
+        with foreign keys and validation rules.
+  \item Implement exact money arithmetic in halalas and an equal-split rule whose
+        shares always add up to the total.
+  \item Implement a greedy debt-simplification algorithm that needs at most
+        $n-1$ payments for $n$ members.
+  \item Keep the user interface responsive by running every database query, the
+        settle algorithm, geocoding and the CSV export on background threads.
+  \item Integrate with other applications through implicit intents (contacts,
+        sharing, WhatsApp, maps) and handle the case where none is installed.
+  \item Support rotation, landscape, dark mode and right-to-left Arabic layouts.
+\end{enumerate}
+
+\subsection{Deliverables}
+
+\begin{table}[H]
+  \centering
+  \caption{Project deliverables}
+  \label{tab:deliverables}
+  \begin{tabularx}{\textwidth}{lX}
+    \toprule
+    \textbf{Deliverable} & \textbf{Description} \\
+    \midrule
+    Android application & The \app\ source code (Android Studio project) and a debug APK. \\
+    Final report        & This document, following the course template. \\
+    User manual         & A short guide to every feature (Attachment~B). \\
+    Presentation        & Slides and a live demonstration of the application. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Team organisation}
+
+Each member owned one part of the application, and the parts were then integrated
+into one project.
+
+\begin{table}[H]
+  \centering
+  \caption{Team roles}
+  \label{tab:team}
+  \begin{tabularx}{\textwidth}{lX}
+    \toprule
+    \textbf{Member} & \textbf{Responsibility} \\
+    \midrule
+    Moamen (leader) & Project skeleton, threads, money and settle logic, integration \\
+    Fadhlallah      & SQLite database, DAOs, repository and content provider \\
+    Mohammad        & Groups and members screens, contacts import, styles, Arabic translation \\
+    Hassan          & Expenses list and the add/edit expense form \\
+    Abdullah        & Balances, settle, share, WhatsApp and payment history \\
+    Salam           & Location, place search and trip places \\
+    Ahmed           & Notifications, reminders, receivers, backup service and testing \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% =====================================================================
+\section{Estimate Application Requirements for Mobile Devices}
+\label{sec:requirements}
+% =====================================================================
+
+\subsection{Software Requirements Specification (SRS)}
+
+\subsubsection{Users}
+
+The application has one type of user: the \emph{organiser} who holds the phone and
+records the group's activity. The other members do not need the application; they
+receive summaries and reminders through messaging applications.
+
+\subsubsection{Functional requirements}
+
+Table~\ref{tab:fr} lists the functional requirements with their priority (Must,
+Should, Could) and the estimated effort in hours.
+
+{\small
+\begin{longtable}{P{0.9cm}P{8.6cm}P{1.6cm}P{2.2cm}}
+  \caption{Functional requirements}\label{tab:fr}\\
+  \toprule
+  \textbf{ID} & \textbf{Requirement} & \textbf{Priority} & \textbf{Est.\ effort (h)} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{ID} & \textbf{Requirement} & \textbf{Priority} & \textbf{Est.\ effort (h)} \\
+  \midrule
+  \endhead
+  F1  & Create, edit, archive and delete a group (name and type: trip, home, other). & Must & 4 \\
+  F2  & Add, rename and delete members; names are unique within a group. & Must & 4 \\
+  F3  & Import a member's name and phone number from the phone's contacts. & Should & 3 \\
+  F4  & Add an expense: description, amount, payer, date and participants. & Must & 6 \\
+  F5  & Split an expense equally, or with custom amounts that must add up to the total. & Must & 4 \\
+  F6  & Edit and delete an expense. & Must & 3 \\
+  F7  & Show every member's balance (is owed / owes). & Must & 3 \\
+  F8  & Suggest the fewest practical payments that settle the group. & Must & 4 \\
+  F9  & Mark a suggested payment as paid and keep a payment history. & Must & 3 \\
+  F10 & Share a summary of balances and payments with any app, or directly by WhatsApp. & Should & 3 \\
+  F11 & Remind the group at a chosen time with a notification, also after a restart. & Should & 4 \\
+  F12 & Tag an expense with the current location or with a place searched by name. & Should & 5 \\
+  F13 & List the trip's places and open them in the phone's maps app. & Could & 3 \\
+  F14 & Export a group's expenses to a CSV file, with a progress bar. & Should & 4 \\
+  F15 & Show an offline banner on the places screen while airplane mode is on. & Could & 2 \\
+  F16 & English and Arabic user interface with right-to-left layout. & Should & 4 \\
+  \bottomrule
+\end{longtable}
+}
+
+\subsubsection{Non-functional requirements}
+
+\begin{table}[H]
+  \centering
+  \caption{Non-functional requirements}
+  \label{tab:nfr}
+  \begin{tabularx}{\textwidth}{lX}
+    \toprule
+    \textbf{Quality} & \textbf{Requirement} \\
+    \midrule
+    Correctness   & Money is stored in integer halalas; equal shares always add up to the expense amount; all balances in a group add up to zero. \\
+    Responsiveness& No database, network or file work on the UI thread, so the screen never freezes. \\
+    Reliability   & No crash on invalid input, refused permissions, missing apps, rotation or loss of internet. \\
+    Usability     & Text at least 14\,sp, amounts 18\,sp bold, colour contrast at least 4.5:1, a clear message on every empty list. \\
+    Localisation  & All text in string resources; Arabic translation with Arabic plural forms; mirrored layout. \\
+    Privacy       & All data stays on the phone; the content provider is not exported to other apps. \\
+    Portability   & Runs on Android 7.0 (API 24) up to the latest version; adapts to screen size and orientation. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsubsection{Device requirements}
+
+\begin{table}[H]
+  \centering
+  \caption{Mobile device requirements}
+  \label{tab:device}
+  \begin{tabularx}{\textwidth}{lX}
+    \toprule
+    \textbf{Item} & \textbf{Requirement} \\
+    \midrule
+    Operating system & Android 7.0 (API 24) or later; target API 34. \\
+    Storage          & About 10\,MB for the app; the database and CSV files are a few kilobytes per group. \\
+    Location         & GPS or network location (optional, only for tagging places). \\
+    Internet         & Not required. Only place names, place search and the maps app use it. \\
+    Other apps       & Optional: contacts, a messaging app or WhatsApp, a maps app. \\
+    Permissions      & ACCESS\_FINE/COARSE\_LOCATION, READ\_CONTACTS, POST\_NOTIFICATIONS (asked at run time) and RECEIVE\_BOOT\_COMPLETED. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Application architecture}
+
+The code is organised in layers (Figure~\ref{fig:architecture}). Screens never talk
+to the database directly: they call the repository from a background thread, and the
+result is posted back to the UI thread.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+      box/.style={draw, rounded corners, minimum width=11cm, minimum height=1.05cm,
+                  align=center, font=\footnotesize},
+      arr/.style={-{Latex[length=2.5mm]}, thick}]
+    \node[box, fill=teal!12]   (ui)    {\textbf{UI layer} (\code{ui.main}, \code{ui.group}, \code{ui.common}, \code{location})\\Activities, Fragments, DialogFragments, Adapters};
+    \node[box, fill=orange!12, below=0.45cm of ui] (th) {\textbf{Threads} (\code{util.AppExecutors}): worker \code{Thread} + main-thread \code{Handler}};
+    \node[box, fill=blue!8, below=0.45cm of th]   (repo)  {\textbf{Repository} (\code{data.SplitRepository}) and \textbf{logic} (\code{Money}, \code{BalanceCalculator}, \code{DebtSimplifier})};
+    \node[box, fill=blue!4, below=0.45cm of repo] (dao)   {\textbf{DAOs} (\code{GroupDao}, \code{MemberDao}, \code{ExpenseDao}, \code{SettlementDao}) and \code{SplitProvider}};
+    \node[box, fill=gray!12, below=0.45cm of dao] (db)    {\textbf{SQLite} database \code{splitapp.db} (\code{SplitDbHelper})};
+    \draw[arr] (ui) -- (th);
+    \draw[arr] (th) -- (repo);
+    \draw[arr] (repo) -- (dao);
+    \draw[arr] (dao) -- (db);
+  \end{tikzpicture}
+  \caption{Layered architecture of \app}
+  \label{fig:architecture}
+\end{figure}
+
+\subsection{Classes}
+
+The application has 51 Java classes in eight packages (Table~\ref{tab:classes}).
+
+{\small
+\begin{longtable}{P{2.5cm}P{5.2cm}P{7.0cm}}
+  \caption{Java classes by package}\label{tab:classes}\\
+  \toprule
+  \textbf{Package} & \textbf{Class} & \textbf{Responsibility} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Package} & \textbf{Class} & \textbf{Responsibility} \\
+  \midrule
+  \endhead
+  \code{ui.main}  & \code{MainActivity} & Launcher screen: list of groups, options and context menus. \\
+                  & \code{GroupAdapter} & Draws each group as a card. \\
+                  & \code{CreateGroupDialogFragment} & Create or edit a group. \\
+  \midrule
+  \code{ui.group} & \code{GroupActivity} & One group: four tabs, overlays, menu, export progress bar. \\
+                  & \code{ExpensesFragment}, \code{ExpenseAdapter} & Expenses tab. \\
+                  & \code{AddExpenseFragment} & Add/edit expense form with validation and location. \\
+                  & \code{BalancesFragment}, \code{BalanceAdapter}, \code{MemberBalance} & Balances tab. \\
+                  & \code{SettleFragment}, \code{TransferAdapter} & Settle tab, share, WhatsApp, reminder. \\
+                  & \code{MembersFragment}, \code{MemberAdapter}, \code{AddMemberDialogFragment} & Members tab and contacts import. \\
+                  & \code{HistoryFragment}, \code{HistoryAdapter} & Payment history. \\
+                  & \code{DatePickerFragment}, \code{TimePickerFragment} & Date and time picker dialogs. \\
+  \midrule
+  \code{ui.common} & \code{ConfirmDialogFragment} & ``Are you sure?'' dialog used before deleting. \\
+  \midrule
+  \code{data}     & \code{SplitContract} & Table and column names. \\
+                  & \code{SplitDbHelper} & Creates and upgrades the database. \\
+                  & \code{GroupDao}, \code{MemberDao}, \code{ExpenseDao}, \code{SettlementDao} & SQL for each table. \\
+                  & \code{SplitRepository} & Single entry point; computes balances and transfers. \\
+                  & \code{SplitProvider} & Read-only content provider. \\
+                  & \code{DemoData} & Inserts a demo group (debug builds). \\
+  \midrule
+  \code{model}    & \code{Group}, \code{Member}, \code{Expense}, \code{ExpenseShare}, \code{Settlement} & Plain data classes. \\
+  \midrule
+  \code{logic}    & \code{Money} & Parses and formats amounts in halalas. \\
+                  & \code{BalanceCalculator} & Balances and the equal-split rule. \\
+                  & \code{DebtSimplifier}, \code{Transfer} & Greedy settle algorithm and its result. \\
+  \midrule
+  \code{location} & \code{LocationHelper} & Current location and geocoding. \\
+                  & \code{PlaceSearchActivity}, \code{PlaceAdapter} & Search a place by name. \\
+                  & \code{TripPlacesActivity} & List of the trip's places. \\
+                  & \code{MapIntents} & Opens places in the maps app. \\
+  \midrule
+  \code{notify}   & \code{NotificationHelper} & Channel, permission and notifications. \\
+                  & \code{ReminderScheduler} & Sets and cancels reminder alarms. \\
+                  & \code{ReminderReceiver}, \code{BootReceiver}, \code{AirplaneModeReceiver} & Broadcast receivers. \\
+                  & \code{BackupService} & CSV export service. \\
+  \midrule
+  \code{util}     & \code{AppExecutors}, \code{Extras} & Threads and shared intent keys. \\
+  \bottomrule
+\end{longtable}
+}
+
+\subsection{Balance and settle logic}
+
+The balance of a member is
+\[
+  \text{balance} = \text{total paid} - \text{total share}
+                 + \text{payments sent} - \text{payments received}.
+\]
+A positive balance means the group owes the member money; a negative balance means
+the member owes the group. All balances in a group add up to zero.
+
+When an expense is split equally, every participant gets
+$\lfloor \text{amount} / n \rfloor$ halalas and the remaining halalas are given one
+each to the participants with the smallest ids, so the shares always add up exactly
+to the amount (for example, 100.00 SAR between three people gives
+33.34 + 33.33 + 33.33).
+
+\textbf{Debt simplification.} The settle algorithm is greedy: it repeatedly takes the
+member who owes the most and the member who is owed the most, and the debtor pays the
+creditor the smaller of the two amounts. Each step brings at least one member to zero,
+so at most $n-1$ payments are needed for $n$ members.
+
+\textbf{Worked example (the demo group).} Ahmed pays 300 SAR for dinner shared by
+Ahmed, Salam and Hassan (100 each). Salam pays 90 SAR for coffee shared by Salam and
+Hassan (45 each). The balances are Ahmed $+200$, Salam $-55$ and Hassan $-145$, which
+add up to zero. The algorithm first lets Hassan (largest debtor) pay Ahmed (largest
+creditor) 145 SAR, then Salam pays Ahmed 55 SAR: two payments instead of the three
+that the individual expenses would require.
+
+\subsection{SQLite tables}
+
+The database \code{splitapp.db} (schema version 2) has five tables
+(Figure~\ref{fig:er}). Foreign keys are switched on in \code{onConfigure}, so deleting
+a group also deletes its members, expenses, shares and payments.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+      tbl/.style={draw, rounded corners, align=left, font=\footnotesize,
+                  inner sep=4pt, fill=blue!4},
+      rel/.style={-{Latex[length=2.2mm]}, thick}]
+    \node[tbl] (groups) at (0,0)
+      {\textbf{groups}\\\_id, name, type,\\currency, archived,\\created\_at};
+    \node[tbl] (members) at (-4.6,-3.4)
+      {\textbf{members}\\\_id, group\_id,\\name, phone};
+    \node[tbl] (expenses) at (0,-3.4)
+      {\textbf{expenses}\\\_id, group\_id, payer\_id,\\amount, description, date,\\split\_mode, lat, lng,\\place\_name, created\_at};
+    \node[tbl] (settlements) at (4.8,-3.4)
+      {\textbf{settlements}\\\_id, group\_id,\\from\_member, to\_member,\\amount, status,\\paid\_at, remind\_at};
+    \node[tbl] (shares) at (-2.3,-7.0)
+      {\textbf{expense\_shares}\\expense\_id, member\_id,\\share};
+    \draw[rel] (members)     -- node[left, font=\scriptsize]{group\_id} (groups);
+    \draw[rel] (expenses)    -- node[right, font=\scriptsize]{group\_id} (groups);
+    \draw[rel] (settlements) -- node[right, font=\scriptsize]{group\_id} (groups);
+    \draw[rel] (shares)      -- node[right, font=\scriptsize]{expense\_id} (expenses);
+    \draw[rel] (shares)      -- node[left, font=\scriptsize]{member\_id} (members);
+    \draw[rel] (expenses)    -- node[above, font=\scriptsize]{payer\_id} (members);
+  \end{tikzpicture}
+  \caption{Entity--relationship diagram of the SQLite database}
+  \label{fig:er}
+\end{figure}
+
+{\small
+\begin{longtable}{P{2.9cm}P{2.9cm}P{8.6cm}}
+  \caption{SQLite tables, columns and constraints}\label{tab:sqlite}\\
+  \toprule
+  \textbf{Table} & \textbf{Column} & \textbf{Type and rule} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Table} & \textbf{Column} & \textbf{Type and rule} \\
+  \midrule
+  \endhead
+  \code{groups} & \code{\_id} & INTEGER PRIMARY KEY AUTOINCREMENT \\
+                & \code{name} & TEXT NOT NULL \\
+                & \code{type} & TEXT DEFAULT 'trip' (trip, home, other) \\
+                & \code{currency} & TEXT DEFAULT 'SAR' \\
+                & \code{archived} & INTEGER DEFAULT 0 (0 or 1) \\
+                & \code{created\_at} & INTEGER NOT NULL (milliseconds since 1970) \\
+  \midrule
+  \code{members} & \code{\_id} & INTEGER PRIMARY KEY AUTOINCREMENT \\
+                 & \code{group\_id} & INTEGER NOT NULL, references \code{groups}, ON DELETE CASCADE \\
+                 & \code{name} & TEXT NOT NULL; UNIQUE(\code{group\_id}, \code{name}) \\
+                 & \code{phone} & TEXT (optional) \\
+  \midrule
+  \code{expenses} & \code{\_id} & INTEGER PRIMARY KEY AUTOINCREMENT \\
+                  & \code{group\_id} & INTEGER NOT NULL, references \code{groups}, ON DELETE CASCADE \\
+                  & \code{payer\_id} & INTEGER NOT NULL, references \code{members} \\
+                  & \code{amount} & INTEGER NOT NULL, CHECK(amount $>$ 0), in halalas \\
+                  & \code{description} & TEXT NOT NULL \\
+                  & \code{date} & INTEGER (milliseconds) \\
+                  & \code{split\_mode} & TEXT DEFAULT 'equal' (equal, custom) \\
+                  & \code{lat}, \code{lng} & REAL (optional location) \\
+                  & \code{place\_name} & TEXT (optional) \\
+                  & \code{created\_at} & INTEGER \\
+  \midrule
+  \code{expense\_shares} & \code{expense\_id} & INTEGER NOT NULL, references \code{expenses}, ON DELETE CASCADE \\
+                         & \code{member\_id} & INTEGER NOT NULL, references \code{members} \\
+                         & \code{share} & INTEGER NOT NULL, in halalas \\
+                         & (key) & PRIMARY KEY(\code{expense\_id}, \code{member\_id}) \\
+  \midrule
+  \code{settlements} & \code{\_id} & INTEGER PRIMARY KEY AUTOINCREMENT \\
+                     & \code{group\_id} & INTEGER NOT NULL, references \code{groups}, ON DELETE CASCADE \\
+                     & \code{from\_member}, \code{to\_member} & INTEGER NOT NULL, reference \code{members} \\
+                     & \code{amount} & INTEGER NOT NULL, CHECK(amount $>$ 0) \\
+                     & \code{status} & TEXT DEFAULT 'pending' (pending, paid) \\
+                     & \code{paid\_at}, \code{remind\_at} & INTEGER (milliseconds) \\
+  \bottomrule
+\end{longtable}
+}
+
+{\sloppy Version 2 of the schema adds three indexes on \code{group\_id}
+(\code{idx\_members\_group}, \code{idx\_expenses\_group},
+\code{idx\_settlements\_group}). Only payments with status \code{paid} change the
+balances; \code{pending} rows store the reminder time so that it can be restored
+after the phone restarts.\par}
+
+% =====================================================================
+\section{User Interfaces}
+\label{sec:ui}
+% =====================================================================
+
+\subsection{Navigation}
+
+The application opens on the list of groups. Tapping a group opens the group screen,
+which has four tab buttons at the bottom: \emph{Expenses}, \emph{Balances},
+\emph{Settle} and \emph{Members}. Each tab is a Fragment that is swapped in with a
+\code{FragmentTransaction}. The expense form and the payment history open on top of
+the tabs and are added to the back stack, so the Back button and the action-bar Up
+arrow return to the tabs. Options menus hold the screen's actions, and a long press on
+a list row opens a context menu (edit, archive, delete). All lists use one card style,
+one set of text styles and an empty-state message.
+
+\subsection{Groups list}
+
+The launcher screen (Figure~\ref{fig:groups}) shows each group as a card with its
+name, the number of members and its type. The options menu has \emph{Create group}
+and \emph{Show archived groups}. A long press offers \emph{Edit}, \emph{Archive} and
+\emph{Delete}; deleting asks for confirmation. Archived groups are hidden unless the
+option is checked, and are shown faded. The \emph{Create group} dialog
+(Figure~\ref{fig:creategroup}) requires a name and offers the type in a spinner.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[t]{0.45\textwidth}\centering
+    \shot{groups-list.png}{\shoth}
+    \caption{Groups list}\label{fig:groups}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.45\textwidth}\centering
+    \shot{create-group.png}{\shoth}
+    \caption{Create group dialog}\label{fig:creategroup}
+  \end{subfigure}
+  \caption{Launcher screen}
+\end{figure}
+
+\subsection{Expenses tab and expense form}
+
+The Expenses tab (Figure~\ref{fig:expenses}) lists the group's expenses, newest
+first, with the payer, the date, the place and the amount. Tapping an expense opens it
+for editing; a long press deletes it after confirmation.
+
+The expense form (Figure~\ref{fig:addexpense}) asks for the description, the amount,
+the payer and the date (date picker dialog). Under \emph{Split between}, every member
+is ticked by default; the user unticks those who did not share the expense, or chooses
+\emph{Custom amounts} and types each share. The form validates all input before
+saving:
+
+\begin{itemize}[nosep]
+  \item the description is required;
+  \item the amount must be greater than 0 with at most two decimals;
+  \item at least one participant must be chosen;
+  \item custom shares must add up exactly to the amount (``Shares add up to 90.00 but
+        the amount is 100.00'').
+\end{itemize}
+
+The \emph{Use my location} button fills in the current place name; \emph{Search
+place} opens the place search screen; tapping the place name opens it in the maps app.
+In landscape, a second layout shows the details and the split side by side, and the
+tab bar is hidden while the form is open. The half-filled form survives rotation.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[t]{0.45\textwidth}\centering
+    \shot{expenses-tab.png}{\shoth}
+    \caption{Expenses tab}\label{fig:expenses}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.45\textwidth}\centering
+    \shot{add-expense.png}{\shoth}
+    \caption{Add expense form}\label{fig:addexpense}
+  \end{subfigure}
+  \caption{Recording expenses}
+\end{figure}
+
+\subsection{Balances and Settle tabs}
+
+The Balances tab (Figure~\ref{fig:balances}) shows each member's balance. A positive
+balance is green with the words ``is owed''; a negative balance is red with ``owes'',
+so colour is never the only signal. The Settle tab (Figure~\ref{fig:settle}) lists the
+suggested payments, each with a \emph{Mark paid} button that asks for confirmation and
+then records the payment. Below the list, \emph{Share summary} sends the balances and
+payments as text to any app through a chooser, \emph{Send on WhatsApp} sends it
+straight to WhatsApp (or falls back to the chooser), and \emph{Remind me} opens a time
+picker and schedules a ``Time to settle up'' notification.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[t]{0.45\textwidth}\centering
+    \shot{balances-tab.png}{\shoth}
+    \caption{Balances tab}\label{fig:balances}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.45\textwidth}\centering
+    \shot{settle-tab.png}{\shoth}
+    \caption{Settle tab}\label{fig:settle}
+  \end{subfigure}
+  \caption{Who owes whom}
+\end{figure}
+
+\subsection{Members tab and payment history}
+
+The Members tab (Figure~\ref{fig:members}) lists the members with their phone
+numbers. \emph{Add member} opens a dialog; names must be unique in the group (ignoring
+case). \emph{Import from contacts} asks for the contacts permission, opens the phone's
+contact picker and fills the dialog with the chosen name and phone number. Tapping a
+member renames them. A member who has paid, shares an expense or appears in a payment
+cannot be deleted, because the balances would no longer be correct. The payment
+history (Figure~\ref{fig:history}), opened from the menu, lists every payment marked as
+paid with its date.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[t]{0.45\textwidth}\centering
+    \shot{members-tab.png}{\shoth}
+    \caption{Members tab}\label{fig:members}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.45\textwidth}\centering
+    \shot{history.png}{\shoth}
+    \caption{Payment history}\label{fig:history}
+  \end{subfigure}
+  \caption{Members and payments}
+\end{figure}
+
+\subsection{Place search and trip places}
+
+The place search screen (Figure~\ref{fig:placesearch}) takes a name such as ``Riyadh
+Boulevard'', looks it up with Android's \code{Geocoder} on a background thread and
+lists the results. Tapping a result returns it to the expense form; a long press
+previews it in the maps app. The trip places screen (Figure~\ref{fig:tripplaces}),
+opened from the group menu, lists every expense that has a place. Tapping a place opens
+it in the maps app, and \emph{Show all on map} opens one route through all the places using a Google Maps link, which needs no API key.
+When airplane mode is on, a banner explains that the maps app needs internet.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[t]{0.45\textwidth}\centering
+    \shot{place-search.png}{\shoth}
+    \caption{Place search}\label{fig:placesearch}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.45\textwidth}\centering
+    \shot{trip-places.png}{\shoth}
+    \caption{Trip places}\label{fig:tripplaces}
+  \end{subfigure}
+  \caption{Location features}
+\end{figure}
+
+\subsection{CSV backup, Arabic and dark mode}
+
+\emph{Export CSV backup} in the group menu starts the backup service. While it writes
+the file, a progress bar above the tabs fills up (``Exporting\ldots\ 3 of 5
+expenses written'', Figure~\ref{fig:export}); when it finishes, a toast confirms the
+backup and a notification shows where the file was saved.
+
+When the phone's language is Arabic, every text is translated, including the Arabic
+plural forms, and every screen is mirrored from right to left
+(Figure~\ref{fig:arabic}). The theme follows the phone's dark mode automatically.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[t]{0.45\textwidth}\centering
+    \shot{export-progress.png}{\shoth}
+    \caption{CSV export progress bar}\label{fig:export}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.45\textwidth}\centering
+    \shot{arabic-rtl.png}{\shoth}
+    \caption{Arabic, right to left}\label{fig:arabic}
+  \end{subfigure}
+  \caption{Backup and localisation}
+\end{figure}
+
+% =====================================================================
+\section{Platform and Languages Used, Limitations of the Application, and Similar Applications}
+\label{sec:platform}
+% =====================================================================
+
+\subsection{Platform and languages}
+
+\begin{table}[H]
+  \centering
+  \caption{Platform, languages and tools}
+  \label{tab:platform}
+  \begin{tabularx}{\textwidth}{lX}
+    \toprule
+    \textbf{Item} & \textbf{Used} \\
+    \midrule
+    Platform            & Android, minimum API 24 (Android 7.0), target API 34 \\
+    Programming language& Java 11 \\
+    Layout and resources& XML (layouts, menus, strings, colours, dimensions, styles, drawables) \\
+    Database language   & SQL (SQLite) \\
+    IDE and build       & Android Studio, Gradle with the Android Gradle Plugin \\
+    Libraries           & AndroidX AppCompat and ConstraintLayout only \\
+    Version control     & Git and GitHub \\
+    Testing             & Android Emulator, Android Lint \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The team deliberately used only the techniques taught in the course. Where the
+original plan named a library, it was replaced with the lecture technique:
+
+\begin{table}[H]
+  \centering
+  \caption{Planned technologies and what was used instead}
+  \label{tab:changes}
+  \begin{tabularx}{\textwidth}{XXX}
+    \toprule
+    \textbf{Original plan} & \textbf{Used instead} & \textbf{Reason} \\
+    \midrule
+    ViewModel and LiveData & Fragments, \code{onSaveInstanceState}, worker thread with a \code{Handler} & Lecture techniques only \\
+    RecyclerView and Material components & ListView with ArrayAdapter, tab buttons, Toast, \code{EditText.setError} & Lecture techniques only \\
+    Swipe to delete with undo & Long press, Delete, confirmation dialog & Safer, and uses context menus \\
+    Fused\-Location\-Provider\-Client & \code{LocationManager} and \code{Geocoder} & No extra Google library \\
+    In-app Google map (Maps SDK) & Place search and map intents to the phone's maps app & The Maps SDK needs a paid API key \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Limitations of the application}
+
+\begin{table}[H]
+  \centering
+  \caption{Limitations and possible future work}
+  \label{tab:limitations}
+  \begin{tabularx}{\textwidth}{XXX}
+    \toprule
+    \textbf{Limitation} & \textbf{Effect} & \textbf{Future work} \\
+    \midrule
+    Single device, single organiser & Members cannot see the group on their own phones & Synchronise through a server or cloud database \\
+    Greedy settle algorithm & Few payments, but not always the theoretical minimum (that problem is NP-hard) & Exact search for small groups \\
+    One currency per group (SAR) & Trips abroad need manual conversion & Currency per expense with exchange rates \\
+    No map inside the app & Places open in the maps app, which needs internet & In-app map once an API key is available \\
+    Data stored only on the phone & Uninstalling deletes the data unless a CSV was exported & Automatic cloud backup \\
+    CSV export is one-way & A backup cannot be imported back & CSV import screen \\
+    Reminders are per group & Everyone is reminded together & Reminder per payment by SMS or WhatsApp \\
+    No undo after deleting & A confirmation dialog is shown instead & Undo for a few seconds \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Similar applications}
+\label{sec:similar}
+
+\begin{description}
+  \item[Splitwise~\cite{splitwise}] The most popular expense-sharing app. Members
+  create accounts and see the same group on their own phones. It supports many
+  currencies, receipts and payment integrations, but several features (such as
+  receipt scanning and currency conversion) require a paid subscription, and it needs
+  an internet connection and an account.
+  \item[Tricount~\cite{tricount}] Focused on trips and events. Groups are shared with a
+  link, and participants can add expenses from their own phones or the web without
+  installing the app. It needs internet to synchronise.
+  \item[Settle Up~\cite{settleup}] Supports groups, multiple currencies and a
+  ``who pays next'' suggestion, and synchronises the group between members' phones.
+  Some features are part of a paid premium plan.
+\end{description}
+
+\begin{table}[H]
+  \centering
+  \caption{Comparison with similar applications}
+  \label{tab:compare}
+  \begin{tabularx}{\textwidth}{Xcccc}
+    \toprule
+    \textbf{Feature} & \textbf{Splitwise} & \textbf{Tricount} & \textbf{Settle Up} & \textbf{\app} \\
+    \midrule
+    Equal and custom splits            & Yes & Yes & Yes & Yes \\
+    Suggests payments to settle up     & Yes & Yes & Yes & Yes \\
+    Group shared between members' phones & Yes & Yes & Yes & No  \\
+    Multiple currencies                & Yes & Yes & Yes & No  \\
+    Needs an online server             & Yes & Yes & Yes & No  \\
+    Data stays only on the phone       & No  & No  & No  & Yes \\
+    Places of expenses opened in maps  & --  & --  & --  & Yes \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\app\ cannot compete with these products on synchronisation or currencies, but it
+shows that the core of an expense-sharing app (exact money arithmetic, balances,
+debt simplification, reminders and sharing) can be built entirely with the standard
+Android framework, with a complete Arabic interface and no dependency on a server.
+
+% =====================================================================
+\section{Details of Intents, Services and SQLite Used in the Application}
+\label{sec:details}
+% =====================================================================
+
+\subsection{Summary of Android components}
+
+\begin{table}[H]
+  \centering
+  \caption{Number of Android components}
+  \label{tab:components}
+  \begin{tabularx}{\textwidth}{lcX}
+    \toprule
+    \textbf{Component} & \textbf{Count} & \textbf{Names} \\
+    \midrule
+    Activities          & 4 & \code{MainActivity}, \code{GroupActivity}, \code{PlaceSearchActivity}, \code{TripPlacesActivity} \\
+    Fragments           & 6 & \code{ExpensesFragment}, \code{BalancesFragment}, \code{SettleFragment}, \code{MembersFragment}, \code{AddExpenseFragment}, \code{HistoryFragment} \\
+    DialogFragments     & 5 & \code{CreateGroupDialogFragment}, \code{AddMemberDialogFragment}, \code{ConfirmDialogFragment}, \code{DatePickerFragment}, \code{TimePickerFragment} \\
+    Services            & 1 & \code{BackupService} (started service) \\
+    Broadcast receivers & 4 & \code{ReminderReceiver}, \code{BootReceiver} (manifest); \code{AirplaneModeReceiver}, export-progress receiver in \code{GroupActivity} (dynamic) \\
+    Content providers   & 1 + 1 & Exposes \code{SplitProvider}; consumes \code{ContactsContract} \\
+    SQLite tables       & 5 & \code{groups}, \code{members}, \code{expenses}, \code{expense\_shares}, \code{settlements} \\
+    Background threads  & -- & Every query, the settle algorithm, geocoding and the CSV export \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Activities and life cycle}
+
+\code{MainActivity} reloads the groups in \code{onResume}, so the list is always up to
+date when the user comes back from a group. \code{GroupActivity} restores the selected
+tab from \code{onSaveInstanceState} after rotation, while the \code{FragmentManager}
+restores the visible fragment. Dynamic receivers are registered in \code{onStart} and
+unregistered in \code{onStop}, so they only run while the screen is visible.
+
+\subsection{Intents}
+
+Every implicit intent is checked with \code{resolveActivity()} before it is started,
+so the application shows a message instead of crashing when no suitable app is
+installed. Because Android 11 hides other apps by default, the manifest declares these
+intents in a \code{<queries>} block.
+
+{\small
+\begin{longtable}{P{3.6cm}P{1.8cm}P{9.1cm}}
+  \caption{Intents used in the application}\label{tab:intents}\\
+  \toprule
+  \textbf{Purpose} & \textbf{Type} & \textbf{Details} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Purpose} & \textbf{Type} & \textbf{Details} \\
+  \midrule
+  \endhead
+  Open a group        & Explicit & \code{MainActivity} $\rightarrow$ \code{GroupActivity} with the \code{group\_id} extra. \\
+  Trip places         & Explicit & \code{GroupActivity} $\rightarrow$ \code{TripPlacesActivity} with \code{group\_id}. \\
+  Search a place      & Explicit, for result & Expense form $\rightarrow$ \code{PlaceSearchActivity}; the place (latitude, longitude, name) returns in \code{onActivityResult}. \\
+  Start the backup    & Explicit & \code{startService(BackupService)} with \code{group\_id}. \\
+  Pick a contact      & Implicit & \code{ACTION\_PICK} on \code{ContactsContract.\allowbreak Contacts.\allowbreak CONTENT\_URI}. \\
+  Share summary       & Implicit & \code{ACTION\_SEND} with \code{text/plain}, shown through \code{Intent.createChooser}. \\
+  Send on WhatsApp    & Implicit & \code{ACTION\_SEND} with \code{setPackage("com.whatsapp")}; falls back to the chooser. \\
+  Show a place        & Implicit & \code{ACTION\_VIEW} with \code{geo:lat,lng?q=lat,lng(label)}. \\
+  Show the trip route & Implicit & \code{ACTION\_VIEW} with a Google Maps directions link. \\
+  Reminder alarm      & Pending  & \code{PendingIntent} to \code{ReminderReceiver}, set with \code{AlarmManager}. \\
+  Open from reminder  & Pending  & The notification opens \code{GroupActivity} for that group. \\
+  Export progress     & Broadcast& \code{BackupService} sends \code{BACKUP\_PROGRESS} with \code{setPackage}, so only this app receives it. \\
+  \bottomrule
+\end{longtable}
+}
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[caption={Implicit intent with a resolve check (\code{MapIntents})},label={lst:geo}]
+String geo = String.format(Locale.US, "geo:%f,%f?q=%f,%f(%s)", lat, lng, lat, lng, text);
+Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(geo));
+if (intent.resolveActivity(activity.getPackageManager()) != null) {
+    activity.startActivity(intent);
+} else {
+    Toast.makeText(activity, R.string.error_no_maps_app, Toast.LENGTH_LONG).show();
+}
+\end{lstlisting}
+\end{minipage}\par\medskip
+
+\subsection{Services}
+
+\code{BackupService} is a \emph{started service}. It is started from the group menu
+with the group id, and it:
+
+\begin{enumerate}[nosep]
+  \item runs its work on a worker thread (a service runs on the UI thread by default);
+  \item reads the group's expenses through the application's own content provider
+        with \code{getContentResolver().query()};
+  \item writes \code{Android/data/com.team.splitapp/files/backups/<group>\_<date>.csv}
+        in UTF-8 with a byte order mark, so Excel shows Arabic names correctly;
+  \item sends progress broadcasts (expenses written out of the total) that
+        \code{GroupActivity} shows in a horizontal \code{ProgressBar};
+  \item shows a notification with the file's location (or an error);
+  \item calls \code{stopSelf(startId)} and returns \code{START\_NOT\_STICKY}, so an
+        export interrupted by the system is not restarted.
+\end{enumerate}
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[caption={Progress broadcast sent by \code{BackupService}},label={lst:progress}]
+private void sendProgress(long groupId, int done, int total) {
+    Intent intent = new Intent(ACTION_PROGRESS);
+    intent.setPackage(getPackageName());     // only our own app receives it
+    intent.putExtra(Extras.GROUP_ID, groupId);
+    intent.putExtra(EXTRA_DONE, done);
+    intent.putExtra(EXTRA_TOTAL, total);
+    sendBroadcast(intent);
+}
+\end{lstlisting}
+\end{minipage}\par\medskip
+
+\subsection{Broadcast receivers and notifications}
+
+The application uses both kinds of broadcast receivers: receivers declared in the manifest and receivers registered in code.
+
+\begin{itemize}
+  \item \code{ReminderReceiver} (manifest, not exported) is triggered by
+        \code{AlarmManager.\allowbreak setAndAllowWhileIdle} at the chosen time and shows the
+        ``Time to settle up'' notification. It uses \code{goAsync()} to read the
+        database on a worker thread.
+  \item \code{BootReceiver} (manifest) receives \code{BOOT\_COMPLETED} and sets every
+        saved reminder again, because alarms are lost when the phone restarts.
+  \item \code{AirplaneModeReceiver} (dynamic) shows and hides the offline banner on
+        the trip places screen.
+  \item The export-progress receiver in \code{GroupActivity} (dynamic,
+        \code{RECEIVER\_\allowbreak NOT\_\allowbreak EXPORTED}) moves the progress bar.
+\end{itemize}
+
+\code{NotificationHelper} creates the notification channel on Android~8 and later,
+and asks for the \code{POST\_NOTIFICATIONS} permission on Android~13 and later.
+
+\subsection{Content providers}
+
+\textbf{Consumed.} The Members tab reads the picked contact's name and first phone
+number with \code{ContentResolver.query()} on \code{ContactsContract}, after asking
+for the \code{READ\_CONTACTS} permission at run time.
+
+\textbf{Exposed.} \code{SplitProvider} is a read-only content provider with a
+\code{UriMatcher}. It is not exported, and the backup service reads the data through it:
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language={},caption={Content URIs of \code{SplitProvider}},label={lst:uris}]
+content://com.team.splitapp.provider/groups
+content://com.team.splitapp.provider/groups/{id}
+content://com.team.splitapp.provider/groups/{id}/members
+content://com.team.splitapp.provider/groups/{id}/expenses
+\end{lstlisting}
+\end{minipage}\par\medskip
+
+\subsection{SQLite}
+
+The database is managed by \code{SplitDbHelper}, a singleton class that extends
+\code{SQLiteOpenHelper}:
+
+\begin{itemize}
+  \item \code{onConfigure} turns on foreign keys every time the database opens, so
+        \code{ON DELETE CASCADE} works.
+  \item \code{onCreate} creates the five tables of Table~\ref{tab:sqlite} with their
+        \code{NOT NULL}, \code{CHECK}, \code{UNIQUE} and foreign-key rules.
+  \item \code{onUpgrade} upgrades step by step from the old version; version~2 adds
+        the indexes on \code{group\_id}.
+  \item Each table has a DAO class that uses \code{ContentValues} for inserts and
+        updates and a \code{Cursor} for queries, always closed in a \code{finally}
+        block.
+  \item An expense and its shares are saved in one \emph{transaction}, so the database
+        never holds an expense whose shares are missing.
+\end{itemize}
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[caption={Saving an expense and its shares in one transaction (\code{ExpenseDao})},label={lst:tx}]
+db.beginTransaction();
+try {
+    long expenseId = db.insertOrThrow(Expenses.TABLE, null, toValues(expense));
+    insertShares(db, expenseId, shares);   // one row per participant
+    db.setTransactionSuccessful();         // commit only if both steps worked
+    return expenseId;
+} catch (android.database.SQLException e) {
+    return -1;                             // nothing is saved
+} finally {
+    db.endTransaction();
+}
+\end{lstlisting}
+\end{minipage}\par\medskip
+
+\subsection{Threads}
+
+Database and file work never runs on the UI thread. \code{AppExecutors} starts a
+worker \code{Thread} and posts the result back to the UI thread through a
+\code{Handler} bound to the main looper:
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[caption={Loading the groups on a worker thread (\code{MainActivity})},label={lst:thread}]
+AppExecutors.runInBackground(new Runnable() {
+    public void run() {
+        final ArrayList<Group> loaded = repository.getGroups().getAll(showArchived);
+        AppExecutors.runOnMainThread(new Runnable() {
+            public void run() {
+                groups.clear();
+                groups.addAll(loaded);
+                adapter.notifyDataSetChanged();
+            }
+        });
+    }
+});
+\end{lstlisting}
+\end{minipage}\par\medskip
+
+\subsection{Testing}
+
+The application was tested on the Android Emulator (Android~17, API~37) against a
+test matrix that covered every feature, rotation, refused
+permissions, airplane mode, restart (reminders restored by \code{BootReceiver}) and a
+CSV export of a group with 200 expenses. Android Lint reports no errors.
+
+% =====================================================================
+%  References
+% =====================================================================
+\begin{thebibliography}{99}
+  \bibitem{splitwise} Splitwise. \url{https://www.splitwise.com}
+  \bibitem{tricount} Tricount. \url{https://www.tricount.com}
+  \bibitem{settleup} Settle Up. \url{https://settleup.io}
+\end{thebibliography}
+
+% =====================================================================
+%  Attachments
+% =====================================================================
+\clearpage
+\section*{Attachments}
+\addcontentsline{toc}{section}{Attachments}
+
+\subsection*{A.\quad Source code}
+\addcontentsline{toc}{subsection}{A. Source code}
+
+The complete Android Studio project is submitted with this report as a ZIP file.
+To run it, open the folder in Android Studio, let Gradle synchronise and run the
+\code{app} configuration on an emulator or a phone with Android~7.0 or later. No API
+key or other configuration is needed. Debug builds have a \emph{Load demo data} menu
+item that creates the demo group used in Section~\ref{sec:requirements}.
+
+\subsection*{B.\quad User manual}
+\addcontentsline{toc}{subsection}{B. User manual}
+
+\begin{enumerate}
+  \item \textbf{Create a group.} Tap \emph{Create group}, type a name, choose a type
+        and tap \emph{Save}. Long-press a group to edit, archive or delete it.
+  \item \textbf{Add members.} Open the group, tap the \emph{Members} tab, then
+        \emph{Add member} or \emph{Import from contacts}. Tap a member to rename them.
+  \item \textbf{Add an expense.} On the \emph{Expenses} tab tap \emph{Add expense}.
+        Type what it was and the amount, choose who paid and the date, and untick
+        anyone who did not share it. For an uneven split choose \emph{Custom amounts}.
+        Optionally tap \emph{Use my location} or \emph{Search place}. Tap \emph{Save}.
+  \item \textbf{See who owes what.} Open the \emph{Balances} tab: green ``is owed''
+        means the group owes that person; red ``owes'' means they owe the group.
+  \item \textbf{Settle up.} Open the \emph{Settle} tab. When someone pays, tap
+        \emph{Mark paid} and confirm. The menu's \emph{History} lists all payments.
+  \item \textbf{Share and remind.} \emph{Share summary} sends the balances to any app;
+        \emph{Send on WhatsApp} sends them to WhatsApp; \emph{Remind me} sets a
+        reminder notification, which still works after the phone restarts.
+  \item \textbf{Trip places.} Menu $\rightarrow$ \emph{Trip places} lists the places
+        of the expenses. Tap one to open it in the maps app, or \emph{Show all on map}.
+  \item \textbf{Backup.} Menu $\rightarrow$ \emph{Export CSV backup} saves the
+        expenses to a CSV file; a progress bar shows the export, and a notification
+        shows where the file was saved.
+\end{enumerate}
+
+The application follows the phone's language (English or Arabic) and dark mode.
+
+\end{document}
